@@ -1,7 +1,8 @@
-export type PlantillaId = 'karilyn' | 'harvard';
+export type PlantillaId = 'moderno' | 'elegante' | 'clasico' | 'minimalista' | 'ejecutivo' | 'compacto' | 'creativo' | 'tecnico' | 'cronologico';
 export type ModoEntrada = 'form' | 'wizard';
 export type Idioma = 'es' | 'en';
 export type Tipografia = 'sans' | 'serif' | 'mono';
+export type Tema = 'system' | 'light' | 'dark';
 
 export interface DatosPersonales {
   nombre: string;
@@ -11,6 +12,7 @@ export interface DatosPersonales {
   correo: string;
   direccion?: string;
   sitioWeb?: string;
+  linkedin?: string;
 }
 
 export interface Perfil {
@@ -19,6 +21,7 @@ export interface Perfil {
 }
 
 export interface Formacion {
+  id: string;
   institucion: string;
   titulo: string;
   anioInicio: string;
@@ -27,10 +30,12 @@ export interface Formacion {
 }
 
 export interface Funcion {
+  id: string;
   texto: string;
 }
 
 export interface Experiencia {
+  id: string;
   empresa: string;
   cargo: string;
   ciudad: string;
@@ -39,16 +44,19 @@ export interface Experiencia {
 }
 
 export interface HabilidadTecnica {
+  id: string;
   herramienta: string;
   descripcion: string;
 }
 
 export interface IdiomaNivel {
+  id: string;
   nombre: string;
   nivel: string;
 }
 
 export interface Certificacion {
+  id: string;
   curso: string;
   institucion: string;
 }
@@ -64,17 +72,19 @@ export interface CVData {
   certificaciones: Certificacion[];
 }
 
+export interface PaletaColores {
+  primary: string;
+  accent: string;
+  background: string;
+  text: string;
+  sidebar: string;
+  textLight: string;
+}
+
 export interface Paleta {
   id: string;
   name: string;
-  colors: {
-    primary: string;
-    accent: string;
-    background: string;
-    text: string;
-    sidebar: string;
-    textLight: string;
-  };
+  colors: PaletaColores;
 }
 
 export interface CVSettings {
@@ -83,9 +93,35 @@ export interface CVSettings {
   tipografia: Tipografia;
   idioma: Idioma;
   modo: ModoEntrada;
+  tema: Tema;
 }
 
-export interface PersistedState {
+export interface Draft {
+  id: string;
+  name: string;
+  createdAt: number;
+  updatedAt: number;
   data: CVData;
   settings: CVSettings;
 }
+
+export interface Prefs {
+  idioma: Idioma;
+  tema: Tema;
+}
+
+export interface DraftStore {
+  version: number;
+  currentId: string;
+  drafts: Draft[];
+}
+
+export type SectionKey =
+  | 'personal'
+  | 'perfil'
+  | 'experiencia'
+  | 'formacion'
+  | 'competencias'
+  | 'habilidades'
+  | 'idiomas'
+  | 'certificaciones';
