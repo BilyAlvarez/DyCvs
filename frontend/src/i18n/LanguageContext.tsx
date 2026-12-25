@@ -1,27 +1,27 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import type { Idioma } from '../types';
+import type { Lang } from '../types';
 import { translations, type Dict } from './translations';
 
 interface LanguageContextValue {
-  idioma: Idioma;
-  setIdioma: (l: Idioma) => void;
+  lang: Lang;
+  setLang: (l: Lang) => void;
   t: Dict;
 }
 
 const noop = () => undefined;
 
-const LanguageContext = createContext<LanguageContextValue>({ idioma: 'es', setIdioma: noop, t: translations.es });
+const LanguageContext = createContext<LanguageContextValue>({ lang: 'es', setLang: noop, t: translations.es });
 
 export function LanguageProvider({
-  idioma = 'es',
-  setIdioma = noop,
+  lang = 'es',
+  setLang = noop,
   children,
 }: {
-  idioma?: Idioma;
-  setIdioma?: (l: Idioma) => void;
+  lang?: Lang;
+  setLang?: (l: Lang) => void;
   children: ReactNode;
 }) {
-  const value = useMemo(() => ({ idioma, setIdioma, t: translations[idioma] }), [idioma, setIdioma]);
+  const value = useMemo(() => ({ lang, setLang, t: translations[lang] }), [lang, setLang]);
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 

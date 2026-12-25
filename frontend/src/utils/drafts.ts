@@ -2,11 +2,12 @@ import type { CVData, CVSettings, Draft, DraftStore, Prefs } from '../types';
 import { DEFAULT_SETTINGS, emptyCV } from '../data';
 import { uid } from './ids';
 import { normalizeData, normalizeSettings } from './normalize';
+import { migrateKeys } from './legacy';
 
 const LEGACY_KEY = 'dynamiccvs_state';
 
 export const DRAFTS_KEY = 'dynamiccvs_drafts';
-export const DRAFTS_VERSION = 3;
+export const DRAFTS_VERSION = 4;
 
 export function createDraft(data: CVData = emptyCV(), settings: CVSettings = { ...DEFAULT_SETTINGS }): Draft {
   const now = Date.now();
@@ -42,7 +43,7 @@ export function loadDrafts(): DraftStore {
     const legacy = localStorage.getItem(LEGACY_KEY);
     if (legacy) {
       const parsed = JSON.parse(legacy) as { data?: unknown; settings?: unknown };
-      const draft = normalizeDraft({ data: parsed.data, settings: { ...(parsed.settings as object), modo: 'form' } });
+      const draft = normalizeDraft({ data: parsed.data, settings: { ...(parsed.settings as object), mode: 'form' } });
       if (draft) return { version: DRAFTS_VERSION, currentId: draft.id, drafts: [draft] };
     }
   } catch {
@@ -67,18 +68,18 @@ export function saveDrafts(store: DraftStore): boolean {
 }
 
 export function draftTitle(d: Draft): string {
-  return d.name.trim() || d.data.datosPersonales.nombre.trim() || d.data.perfil.titulo.trim();
+  return d.name.trim() || d.data.personal.name.trim() || d.data.profile.title.trim();
 }
 
 export const PREFS_KEY = 'dynamiccvs_prefs';
 
 export function loadPrefs(fallback: Prefs): Prefs {
   try {
-    const raw = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null') as Partial<Prefs> | null;
+    const raw = migrateKeys(JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null')) as Partial<Prefs> | null;
     if (!raw) return fallback;
     return {
-      idioma: raw.idioma === 'en' ? 'en' : raw.idioma === 'es' ? 'es' : fallback.idioma,
-      tema: raw.tema === 'light' || raw.tema === 'dark' || raw.tema === 'system' ? raw.tema : fallback.tema,
+      lang: raw.lang === 'en' ? 'en' : raw.lang === 'es' ? 'es' : fallback.lang,
+      theme: raw.theme === 'light' || raw.theme === 'dark' || raw.theme === 'system' ? raw.theme : fallback.theme,
     };
   } catch {
     return fallback;

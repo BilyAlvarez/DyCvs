@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://bilyalvarez.github.io/DynamicCVs/sitemap.xml
+Sitemap: https://bilyalvarez.github.io/DyCvs/sitemap.xml

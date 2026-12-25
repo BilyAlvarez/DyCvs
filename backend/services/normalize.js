@@ -1,4 +1,5 @@
 const { TEMPLATES, TEMPLATE_IDS } = require('./templates');
+const { LEGACY_TEMPLATES } = require('./legacy');
 const MAX = 2000;
 const MAX_ITEMS = 50;
 
@@ -24,66 +25,67 @@ const MONO = {
 };
 
 function isValidData(d) {
-  return Boolean(d && typeof d === 'object' && d.datosPersonales && typeof d.datosPersonales === 'object');
+  return Boolean(d && typeof d === 'object' && d.personal && typeof d.personal === 'object');
 }
 
 function normalizeData(raw) {
-  const dp = raw.datosPersonales || {};
-  const pf = raw.perfil || {};
+  const dp = raw.personal || {};
+  const pf = raw.profile || {};
   return {
-    datosPersonales: {
-      nombre: str(dp.nombre),
-      cedula: str(dp.cedula),
-      ciudad: str(dp.ciudad),
-      telefono: str(dp.telefono),
-      correo: str(dp.correo),
-      direccion: str(dp.direccion),
-      sitioWeb: str(dp.sitioWeb),
+    personal: {
+      name: str(dp.name),
+      idNumber: str(dp.idNumber),
+      city: str(dp.city),
+      phone: str(dp.phone),
+      email: str(dp.email),
+      address: str(dp.address),
+      website: str(dp.website),
       linkedin: str(dp.linkedin),
     },
-    perfil: { titulo: str(pf.titulo), resumen: str(pf.resumen) },
-    experiencia: list(raw.experiencia)
+    profile: { title: str(pf.title), summary: str(pf.summary) },
+    experience: list(raw.experience)
       .map((e) => ({
-        empresa: str(e.empresa),
-        cargo: str(e.cargo),
-        ciudad: str(e.ciudad),
-        fechas: str(e.fechas),
-        funciones: list(e.funciones).map((f) => str(f.texto).trim()).filter(Boolean),
+        company: str(e.company),
+        position: str(e.position),
+        city: str(e.city),
+        dates: str(e.dates),
+        duties: list(e.duties).map((f) => str(f.text).trim()).filter(Boolean),
       }))
-      .filter((e) => e.cargo || e.empresa),
-    formacion: list(raw.formacion)
+      .filter((e) => e.position || e.company),
+    education: list(raw.education)
       .map((f) => ({
-        institucion: str(f.institucion),
-        titulo: str(f.titulo),
-        anioInicio: str(f.anioInicio),
-        anioFin: str(f.anioFin),
-        enCurso: Boolean(f.enCurso),
+        institution: str(f.institution),
+        title: str(f.title),
+        startYear: str(f.startYear),
+        endYear: str(f.endYear),
+        inProgress: Boolean(f.inProgress),
       }))
-      .filter((f) => f.titulo || f.institucion),
-    competencias: (Array.isArray(raw.competencias) ? raw.competencias : []).slice(0, MAX_ITEMS).map(str).filter(Boolean),
-    habilidadesTecnicas: list(raw.habilidadesTecnicas)
-      .map((h) => ({ herramienta: str(h.herramienta), descripcion: str(h.descripcion) }))
-      .filter((h) => h.herramienta),
-    idiomas: list(raw.idiomas).map((i) => ({ nombre: str(i.nombre), nivel: str(i.nivel) })).filter((i) => i.nombre),
-    certificaciones: list(raw.certificaciones)
-      .map((c) => ({ curso: str(c.curso), institucion: str(c.institucion) }))
-      .filter((c) => c.curso),
+      .filter((f) => f.title || f.institution),
+    competencies: (Array.isArray(raw.competencies) ? raw.competencies : []).slice(0, MAX_ITEMS).map(str).filter(Boolean),
+    technicalSkills: list(raw.technicalSkills)
+      .map((h) => ({ tool: str(h.tool), description: str(h.description) }))
+      .filter((h) => h.tool),
+    languages: list(raw.languages).map((i) => ({ name: str(i.name), level: str(i.level) })).filter((i) => i.name),
+    certifications: list(raw.certifications)
+      .map((c) => ({ course: str(c.course), institution: str(c.institution) }))
+      .filter((c) => c.course),
   };
 }
 
-function normalizeOptions(paleta, settings) {
+function normalizeOptions(palette, settings) {
   const s = settings && typeof settings === 'object' ? settings : {};
-  const plantilla = TEMPLATE_IDS.includes(s.plantilla) ? s.plantilla : 'moderno';
-  const tipografia = ['sans', 'serif', 'mono'].includes(s.tipografia) ? s.tipografia : 'sans';
-  const idioma = s.idioma === 'en' ? 'en' : 'es';
-  const input = (paleta && paleta.colors) || {};
+  const requested = LEGACY_TEMPLATES[s.template] || s.template;
+  const template = TEMPLATE_IDS.includes(requested) ? requested : 'modern';
+  const font = ['sans', 'serif', 'mono'].includes(s.font) ? s.font : 'sans';
+  const lang = s.lang === 'en' ? 'en' : 'es';
+  const input = (palette && palette.colors) || {};
   const colors = {};
   for (const k of Object.keys(DEFAULT_COLORS)) colors[k] = HEX.test(input[k] || '') ? input[k] : DEFAULT_COLORS[k];
-  return { plantilla, tipografia, idioma, colors: TEMPLATES[plantilla].mono ? MONO : colors };
+  return { template, font, lang, colors: TEMPLATES[template].mono ? MONO : colors };
 }
 
 function fileName(data, ext) {
-  const base = (data.datosPersonales.nombre || 'cv')
+  const base = (data.personal.name || 'cv')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
@@ -94,10 +96,10 @@ function fileName(data, ext) {
 
 const displayUrl = (u) => u.trim().replace(/^https?:\/\//i, '').replace(/\/$/, '');
 
-const formatCedula = (v, prefix) => {
+const formatIdNumber = (v, prefix) => {
   const t = v.trim();
   if (!t) return '';
   return t.toUpperCase().startsWith(prefix.toUpperCase()) ? t : `${prefix} ${t}`;
 };
 
-module.exports = { isValidData, normalizeData, normalizeOptions, fileName, displayUrl, formatCedula };
+module.exports = { isValidData, normalizeData, normalizeOptions, fileName, displayUrl, formatIdNumber };

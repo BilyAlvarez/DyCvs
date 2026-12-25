@@ -5,33 +5,33 @@ import { DRAFTS_KEY, createDraft, draftTitle, loadDrafts, saveDrafts } from '../
 describe('drafts', () => {
   beforeEach(() => localStorage.clear());
 
-  it('crea un almacén nuevo con un borrador vacío', () => {
+  it('creates a new store with an empty draft', () => {
     const store = loadDrafts();
     expect(store.drafts.length).toBe(1);
     expect(store.currentId).toBe(store.drafts[0].id);
   });
 
-  it('migra el formato anterior a un borrador', () => {
-    localStorage.setItem('dynamiccvs_state', JSON.stringify({ data: { datosPersonales: { nombre: 'Ana' } }, settings: { plantilla: 'otra' } }));
+  it('migrates the previous format to a draft', () => {
+    localStorage.setItem('dynamiccvs_state', JSON.stringify({ data: { personal: { name: 'Name 1' } }, settings: { template: 'unknown' } }));
     const store = loadDrafts();
-    expect(store.drafts[0].data.datosPersonales.nombre).toBe('Ana');
-    expect(store.drafts[0].settings.plantilla).toBe('moderno');
-    expect(store.drafts[0].settings.modo).toBe('form');
+    expect(store.drafts[0].data.personal.name).toBe('Name 1');
+    expect(store.drafts[0].settings.template).toBe('modern');
+    expect(store.drafts[0].settings.mode).toBe('form');
   });
 
-  it('guarda y recupera varios borradores', () => {
+  it('saves and restores several drafts', () => {
     const a = createDraft();
     const b = createDraft();
-    b.data.datosPersonales.nombre = 'Luis';
+    b.data.personal.name = 'Name 2';
     expect(saveDrafts({ version: 3, currentId: b.id, drafts: [a, b] })).toBe(true);
     expect(localStorage.getItem('dynamiccvs_state')).toBeNull();
     const store = loadDrafts();
     expect(store.drafts.length).toBe(2);
     expect(store.currentId).toBe(b.id);
-    expect(draftTitle(store.drafts[1])).toBe('Luis');
+    expect(draftTitle(store.drafts[1])).toBe('Name 2');
   });
 
-  it('tolera datos corruptos', () => {
+  it('tolerates corrupt data', () => {
     localStorage.setItem(DRAFTS_KEY, '{roto');
     expect(loadDrafts().drafts.length).toBe(1);
   });

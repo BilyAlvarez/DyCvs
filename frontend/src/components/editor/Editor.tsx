@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { CVData, ModoEntrada, SectionKey } from '../../types';
+import type { CVData, InputMode, SectionKey } from '../../types';
 import { useLang } from '../../i18n/LanguageContext';
 import { SECTION_ORDER, sectionStatus } from '../../utils/completeness';
 import { firstInvalidSection, validateSection } from '../../utils/validation';
@@ -10,19 +10,19 @@ import Icon from '../ui/Icon';
 
 export const SECTION_ICONS: Record<SectionKey, string> = {
   personal: 'user',
-  perfil: 'idcard',
-  experiencia: 'briefcase',
-  formacion: 'school',
-  competencias: 'star',
-  habilidades: 'code',
-  idiomas: 'languages',
-  certificaciones: 'award',
+  profile: 'idcard',
+  experience: 'briefcase',
+  education: 'school',
+  competencies: 'star',
+  skills: 'code',
+  languages: 'languages',
+  certifications: 'award',
 };
 
 interface Props {
   data: CVData;
   update: Update;
-  modo: ModoEntrada;
+  mode: InputMode;
   active: SectionKey;
   onActive: (s: SectionKey) => void;
   onFinish: () => void;
@@ -30,7 +30,7 @@ interface Props {
 }
 
 export default function Editor(props: Props) {
-  return props.modo === 'wizard' ? <Wizard {...props} /> : <Tabs {...props} />;
+  return props.mode === 'wizard' ? <Wizard {...props} /> : <Tabs {...props} />;
 }
 
 function SectionPanel({ section, data, update, done }: { section: SectionKey; data: CVData; update: Update; done: boolean }) {

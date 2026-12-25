@@ -27,6 +27,6 @@ const LABELS = {
   },
 };
 
-const labelsFor = (idioma) => LABELS[idioma === 'en' ? 'en' : 'es'];
+const labelsFor = (lang) => LABELS[lang === 'en' ? 'en' : 'es'];
 
 module.exports = { labelsFor };

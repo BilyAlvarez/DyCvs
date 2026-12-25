@@ -1,78 +1,78 @@
-export type PlantillaId = 'moderno' | 'elegante' | 'clasico' | 'minimalista' | 'ejecutivo' | 'compacto' | 'creativo' | 'tecnico' | 'cronologico';
-export type ModoEntrada = 'form' | 'wizard';
-export type Idioma = 'es' | 'en';
-export type Tipografia = 'sans' | 'serif' | 'mono';
-export type Tema = 'system' | 'light' | 'dark';
+export type TemplateId = 'modern' | 'elegant' | 'classic' | 'minimal' | 'executive' | 'compact' | 'creative' | 'technical' | 'chronological';
+export type InputMode = 'form' | 'wizard';
+export type Lang = 'es' | 'en';
+export type FontFamily = 'sans' | 'serif' | 'mono';
+export type Theme = 'system' | 'light' | 'dark';
 
-export interface DatosPersonales {
-  nombre: string;
-  cedula: string;
-  ciudad: string;
-  telefono: string;
-  correo: string;
-  direccion?: string;
-  sitioWeb?: string;
+export interface PersonalInfo {
+  name: string;
+  idNumber: string;
+  city: string;
+  phone: string;
+  email: string;
+  address?: string;
+  website?: string;
   linkedin?: string;
 }
 
-export interface Perfil {
-  titulo: string;
-  resumen: string;
+export interface Profile {
+  title: string;
+  summary: string;
 }
 
-export interface Formacion {
+export interface Education {
   id: string;
-  institucion: string;
-  titulo: string;
-  anioInicio: string;
-  anioFin: string;
-  enCurso: boolean;
+  institution: string;
+  title: string;
+  startYear: string;
+  endYear: string;
+  inProgress: boolean;
 }
 
-export interface Funcion {
+export interface Duty {
   id: string;
-  texto: string;
+  text: string;
 }
 
-export interface Experiencia {
+export interface Experience {
   id: string;
-  empresa: string;
-  cargo: string;
-  ciudad: string;
-  fechas: string;
-  funciones: Funcion[];
+  company: string;
+  position: string;
+  city: string;
+  dates: string;
+  duties: Duty[];
 }
 
-export interface HabilidadTecnica {
+export interface TechnicalSkill {
   id: string;
-  herramienta: string;
-  descripcion: string;
+  tool: string;
+  description: string;
 }
 
-export interface IdiomaNivel {
+export interface LanguageSkill {
   id: string;
-  nombre: string;
-  nivel: string;
+  name: string;
+  level: string;
 }
 
-export interface Certificacion {
+export interface Certification {
   id: string;
-  curso: string;
-  institucion: string;
+  course: string;
+  institution: string;
 }
 
 export interface CVData {
-  datosPersonales: DatosPersonales;
-  perfil: Perfil;
-  formacion: Formacion[];
-  experiencia: Experiencia[];
-  competencias: string[];
-  habilidadesTecnicas: HabilidadTecnica[];
-  idiomas: IdiomaNivel[];
-  certificaciones: Certificacion[];
+  personal: PersonalInfo;
+  profile: Profile;
+  education: Education[];
+  experience: Experience[];
+  competencies: string[];
+  technicalSkills: TechnicalSkill[];
+  languages: LanguageSkill[];
+  certifications: Certification[];
 }
 
-export interface PaletaColores {
+export interface PaletteColors {
   primary: string;
   accent: string;
   background: string;
@@ -81,19 +81,19 @@ export interface PaletaColores {
   textLight: string;
 }
 
-export interface Paleta {
+export interface Palette {
   id: string;
   name: string;
-  colors: PaletaColores;
+  colors: PaletteColors;
 }
 
 export interface CVSettings {
-  paleta: Paleta | null;
-  plantilla: PlantillaId;
-  tipografia: Tipografia;
-  idioma: Idioma;
-  modo: ModoEntrada;
-  tema: Tema;
+  palette: Palette | null;
+  template: TemplateId;
+  font: FontFamily;
+  lang: Lang;
+  mode: InputMode;
+  theme: Theme;
 }
 
 export interface Draft {
@@ -106,8 +106,8 @@ export interface Draft {
 }
 
 export interface Prefs {
-  idioma: Idioma;
-  tema: Tema;
+  lang: Lang;
+  theme: Theme;
 }
 
 export interface DraftStore {
@@ -118,10 +118,10 @@ export interface DraftStore {
 
 export type SectionKey =
   | 'personal'
-  | 'perfil'
-  | 'experiencia'
-  | 'formacion'
-  | 'competencias'
-  | 'habilidades'
-  | 'idiomas'
-  | 'certificaciones';
+  | 'profile'
+  | 'experience'
+  | 'education'
+  | 'competencies'
+  | 'skills'
+  | 'languages'
+  | 'certifications';

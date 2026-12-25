@@ -1,4 +1,4 @@
-import type { Idioma, Tema } from '../../types';
+import type { Lang, Theme } from '../../types';
 import { useLang } from '../../i18n/LanguageContext';
 import Menu from '../ui/Menu';
 import Icon from '../ui/Icon';
@@ -24,18 +24,18 @@ interface EditorActions {
 }
 
 interface Props {
-  tema: Tema;
-  onTema: (t: Tema) => void;
-  onIdioma: (l: Idioma) => void;
+  theme: Theme;
+  onTheme: (t: Theme) => void;
+  onLang: (l: Lang) => void;
   onHome: () => void;
   editor?: EditorActions;
 }
 
-const TEMA_ICON: Record<Tema, string> = { system: 'monitor', light: 'sun', dark: 'moon' };
-const SIGUIENTE: Record<Tema, Tema> = { system: 'light', light: 'dark', dark: 'system' };
+const THEME_ICON: Record<Theme, string> = { system: 'monitor', light: 'sun', dark: 'moon' };
+const NEXT_THEME: Record<Theme, Theme> = { system: 'light', light: 'dark', dark: 'system' };
 
-export default function TopBar({ tema, onTema, onIdioma, onHome, editor: e }: Props) {
-  const { t, idioma } = useLang();
+export default function TopBar({ theme, onTheme, onLang, onHome, editor: e }: Props) {
+  const { t, lang } = useLang();
   const a = t.actions;
   const saveText = e && (e.saveStatus === 'saved' ? t.status.saved : e.saveStatus === 'saving' ? t.status.saving : t.status.notSaved);
 
@@ -80,22 +80,22 @@ export default function TopBar({ tema, onTema, onIdioma, onHome, editor: e }: Pr
         <button
           type="button"
           className="icon-btn lang-btn"
-          onClick={() => onIdioma(idioma === 'es' ? 'en' : 'es')}
-          aria-label={`${t.languageLabel}: ${idioma === 'es' ? 'Español' : 'English'}`}
+          onClick={() => onLang(lang === 'es' ? 'en' : 'es')}
+          aria-label={`${t.languageLabel}: ${lang === 'es' ? 'Español' : 'English'}`}
           title={t.languageLabel}
         >
           <Icon name="globe" size={17} />
-          <span>{idioma.toUpperCase()}</span>
+          <span>{lang.toUpperCase()}</span>
         </button>
 
         <button
           type="button"
           className="icon-btn"
-          onClick={() => onTema(SIGUIENTE[tema])}
-          aria-label={`${a.theme}: ${t.themes[tema]}`}
-          title={`${a.theme}: ${t.themes[tema]}`}
+          onClick={() => onTheme(NEXT_THEME[theme])}
+          aria-label={`${a.theme}: ${t.themes[theme]}`}
+          title={`${a.theme}: ${t.themes[theme]}`}
         >
-          <Icon name={TEMA_ICON[tema]} />
+          <Icon name={THEME_ICON[theme]} />
         </button>
 
         {e && (

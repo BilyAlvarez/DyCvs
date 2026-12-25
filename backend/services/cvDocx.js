@@ -9,7 +9,7 @@ const {
   TextRun,
 } = require('docx');
 const { labelsFor } = require('./labels');
-const { displayUrl, formatCedula } = require('./normalize');
+const { displayUrl, formatIdNumber } = require('./normalize');
 
 const PAGE_W = 11906;
 const MARGIN = 1000;
@@ -20,12 +20,12 @@ const FONTS = { sans: 'Calibri', serif: 'Georgia', mono: 'Courier New' };
 const hex = (c) => c.replace('#', '').toUpperCase();
 
 function dataToDocx(d, opts) {
-  const { tipografia, idioma, colors, plantilla } = opts;
-  const L = labelsFor(idioma);
-  const dp = d.datosPersonales;
+  const { font, lang, colors, template } = opts;
+  const L = labelsFor(lang);
+  const dp = d.personal;
   const primary = hex(colors.primary);
   const accent = hex(colors.accent);
-  const center = plantilla === 'clasico';
+  const center = template === 'classic';
 
   const heading = (text) =>
     new Paragraph({
@@ -48,117 +48,117 @@ function dataToDocx(d, opts) {
 
   const bullet = (text) => new Paragraph({ numbering: { reference: 'bullets', level: 0 }, spacing: { after: 40 }, children: [new TextRun(text)] });
 
-  const contacto = [
-    dp.ciudad,
-    dp.telefono,
-    dp.correo,
+  const contacts = [
+    dp.city,
+    dp.phone,
+    dp.email,
     dp.linkedin && displayUrl(dp.linkedin),
-    dp.sitioWeb && displayUrl(dp.sitioWeb),
-    dp.cedula && formatCedula(dp.cedula, L.id),
+    dp.website && displayUrl(dp.website),
+    dp.idNumber && formatIdNumber(dp.idNumber, L.id),
   ].filter(Boolean);
 
   const children = [
     new Paragraph({
       alignment: center ? AlignmentType.CENTER : AlignmentType.LEFT,
       spacing: { after: 40 },
-      children: [new TextRun({ text: dp.nombre || L.namePlaceholder, bold: true, size: 48, color: primary })],
+      children: [new TextRun({ text: dp.name || L.namePlaceholder, bold: true, size: 48, color: primary })],
     }),
   ];
 
-  if (d.perfil.titulo) {
+  if (d.profile.title) {
     children.push(
       new Paragraph({
         alignment: center ? AlignmentType.CENTER : AlignmentType.LEFT,
         spacing: { after: 60 },
-        children: [new TextRun({ text: d.perfil.titulo, size: 26, italics: center, color: '333333' })],
+        children: [new TextRun({ text: d.profile.title, size: 26, italics: center, color: '333333' })],
       })
     );
   }
 
-  if (contacto.length) {
+  if (contacts.length) {
     children.push(
       new Paragraph({
         alignment: center ? AlignmentType.CENTER : AlignmentType.LEFT,
         spacing: { after: 120 },
         border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: center ? '111111' : primary, space: 6 } },
-        children: [new TextRun({ text: contacto.join('  ·  '), size: 19, color: '444444' })],
+        children: [new TextRun({ text: contacts.join('  ·  '), size: 19, color: '444444' })],
       })
     );
   }
 
-  if (d.perfil.resumen) {
+  if (d.profile.summary) {
     children.push(heading(L.profile));
-    d.perfil.resumen
+    d.profile.summary
       .split(/\n+/)
       .filter(Boolean)
       .forEach((p) => children.push(new Paragraph({ spacing: { after: 80 }, children: [new TextRun(p)] })));
   }
 
-  if (d.experiencia.length) {
+  if (d.experience.length) {
     children.push(heading(L.experience));
-    for (const e of d.experiencia) {
-      children.push(entryHead(e.cargo, e.empresa, e.fechas));
-      if (e.ciudad) children.push(new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: e.ciudad, italics: true, size: 19, color: '666666' })] }));
-      e.funciones.forEach((f) => children.push(bullet(f)));
+    for (const e of d.experience) {
+      children.push(entryHead(e.position, e.company, e.dates));
+      if (e.city) children.push(new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: e.city, italics: true, size: 19, color: '666666' })] }));
+      e.duties.forEach((f) => children.push(bullet(f)));
     }
   }
 
-  if (d.formacion.length) {
+  if (d.education.length) {
     children.push(heading(L.education));
-    for (const f of d.formacion) {
-      const fechas = [f.anioInicio, f.enCurso ? L.inProgress : f.anioFin].filter(Boolean).join(' — ');
-      children.push(entryHead(f.titulo, f.institucion, fechas));
+    for (const f of d.education) {
+      const dates = [f.startYear, f.inProgress ? L.inProgress : f.endYear].filter(Boolean).join(' — ');
+      children.push(entryHead(f.title, f.institution, dates));
     }
   }
 
-  if (d.competencias.length) {
+  if (d.competencies.length) {
     children.push(heading(L.competencies));
-    children.push(new Paragraph({ children: [new TextRun(d.competencias.join('  ·  '))] }));
+    children.push(new Paragraph({ children: [new TextRun(d.competencies.join('  ·  '))] }));
   }
 
-  if (d.habilidadesTecnicas.length) {
+  if (d.technicalSkills.length) {
     children.push(heading(L.technicalSkills));
-    d.habilidadesTecnicas.forEach((h) =>
+    d.technicalSkills.forEach((h) =>
       children.push(
         new Paragraph({
           numbering: { reference: 'bullets', level: 0 },
           spacing: { after: 40 },
-          children: [new TextRun({ text: h.herramienta, bold: true }), ...(h.descripcion ? [new TextRun({ text: ` · ${h.descripcion}`, color: '555555' })] : [])],
+          children: [new TextRun({ text: h.tool, bold: true }), ...(h.description ? [new TextRun({ text: ` · ${h.description}`, color: '555555' })] : [])],
         })
       )
     );
   }
 
-  if (d.idiomas.length) {
+  if (d.languages.length) {
     children.push(heading(L.languages));
-    d.idiomas.forEach((i) =>
+    d.languages.forEach((i) =>
       children.push(
         new Paragraph({
           numbering: { reference: 'bullets', level: 0 },
           spacing: { after: 40 },
-          children: [new TextRun({ text: i.nombre, bold: true }), ...(i.nivel ? [new TextRun({ text: ` · ${i.nivel}`, color: '555555' })] : [])],
+          children: [new TextRun({ text: i.name, bold: true }), ...(i.level ? [new TextRun({ text: ` · ${i.level}`, color: '555555' })] : [])],
         })
       )
     );
   }
 
-  if (d.certificaciones.length) {
+  if (d.certifications.length) {
     children.push(heading(L.certifications));
-    d.certificaciones.forEach((c) =>
+    d.certifications.forEach((c) =>
       children.push(
         new Paragraph({
           numbering: { reference: 'bullets', level: 0 },
           spacing: { after: 40 },
-          children: [new TextRun({ text: c.curso, bold: true }), ...(c.institucion ? [new TextRun({ text: ` · ${c.institucion}`, color: '555555' })] : [])],
+          children: [new TextRun({ text: c.course, bold: true }), ...(c.institution ? [new TextRun({ text: ` · ${c.institution}`, color: '555555' })] : [])],
         })
       )
     );
   }
 
   return new Document({
-    creator: dp.nombre || 'DyCvs',
-    title: dp.nombre ? `CV ${dp.nombre}` : 'CV',
-    styles: { default: { document: { run: { font: FONTS[tipografia], size: 21, color: '222222' } } } },
+    creator: dp.name || 'DyCvs',
+    title: dp.name ? `CV ${dp.name}` : 'CV',
+    styles: { default: { document: { run: { font: FONTS[font], size: 21, color: '222222' } } } },
     numbering: {
       config: [
         {

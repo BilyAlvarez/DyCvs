@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import type { CVData, DatosPersonales, SectionKey } from '../../types';
+import type { CVData, PersonalInfo, SectionKey } from '../../types';
 import { useLang } from '../../i18n/LanguageContext';
-import { NIVELES_IDIOMA } from '../../data';
+import { LANGUAGE_LEVELS } from '../../data';
 import { uid } from '../../utils/ids';
 import { isValidEmail, isValidPhone, isValidUrl } from '../../utils/format';
 import { maskDocument, maskEmail, maskPhone, maskUrl, maskYear } from '../../utils/masks';
@@ -20,25 +20,25 @@ interface Props {
 }
 
 export default function SectionFields({ section, data, update }: Props) {
-  const { t, idioma } = useLang();
+  const { t, lang } = useLang();
   const f = t.form;
   const ph = t.ph;
 
   switch (section) {
     case 'personal': {
-      const dp = data.datosPersonales;
-      const set = (k: keyof DatosPersonales) => (v: string) => update({ ...data, datosPersonales: { ...dp, [k]: v } }, `dp.${k}`);
+      const dp = data.personal;
+      const set = (k: keyof PersonalInfo) => (v: string) => update({ ...data, personal: { ...dp, [k]: v } }, `dp.${k}`);
       return (
         <div className="grid-fields">
-          <Field label={f.name} value={dp.nombre} placeholder={ph.name} onChange={set('nombre')} autoComplete="name" maxLength={80} required wide />
+          <Field label={f.name} value={dp.name} placeholder={ph.name} onChange={set('name')} autoComplete="name" maxLength={80} required wide />
           <Field
             label={f.email}
             type="email"
             inputMode="email"
             autoComplete="email"
             placeholder={ph.email}
-            value={dp.correo}
-            onChange={set('correo')}
+            value={dp.email}
+            onChange={set('email')}
             mask={maskEmail}
             validate={(v) => (isValidEmail(v) ? null : f.invalidEmail)}
             required
@@ -49,14 +49,14 @@ export default function SectionFields({ section, data, update }: Props) {
             inputMode="tel"
             autoComplete="tel"
             placeholder={ph.phone}
-            value={dp.telefono}
-            onChange={set('telefono')}
+            value={dp.phone}
+            onChange={set('phone')}
             mask={maskPhone}
             validate={(v) => (isValidPhone(v) ? null : f.invalidPhone)}
             required
           />
-          <Field label={f.city} value={dp.ciudad} placeholder={ph.city} onChange={set('ciudad')} autoComplete="address-level2" maxLength={80} />
-          <Field label={f.id} value={dp.cedula} placeholder={ph.id} onChange={set('cedula')} mask={maskDocument} />
+          <Field label={f.city} value={dp.city} placeholder={ph.city} onChange={set('city')} autoComplete="address-level2" maxLength={80} />
+          <Field label={f.id} value={dp.idNumber} placeholder={ph.id} onChange={set('idNumber')} mask={maskDocument} />
           <Field
             label={f.linkedin}
             type="url"
@@ -72,27 +72,27 @@ export default function SectionFields({ section, data, update }: Props) {
             type="url"
             inputMode="url"
             autoComplete="url"
-            value={dp.sitioWeb ?? ''}
+            value={dp.website ?? ''}
             placeholder={ph.website}
-            onChange={set('sitioWeb')}
+            onChange={set('website')}
             mask={maskUrl}
             validate={(v) => (isValidUrl(v) ? null : f.invalidUrl)}
           />
-          <Field label={f.address} value={dp.direccion ?? ''} placeholder={ph.address} onChange={set('direccion')} autoComplete="street-address" wide />
+          <Field label={f.address} value={dp.address ?? ''} placeholder={ph.address} onChange={set('address')} autoComplete="street-address" wide />
         </div>
       );
     }
 
-    case 'perfil': {
-      const p = data.perfil;
-      const len = p.resumen.length;
+    case 'profile': {
+      const p = data.profile;
+      const len = p.summary.length;
       return (
         <div className="grid-fields">
           <Field
             label={f.jobTitle}
-            value={p.titulo}
+            value={p.title}
             placeholder={ph.jobTitle}
-            onChange={(v) => update({ ...data, perfil: { ...p, titulo: v } }, 'perfil.titulo')}
+            onChange={(v) => update({ ...data, profile: { ...p, title: v } }, 'perfil.titulo')}
             autoComplete="organization-title"
             maxLength={80}
             wide
@@ -104,8 +104,8 @@ export default function SectionFields({ section, data, update }: Props) {
             maxLength={900}
             hint={f.summaryHint}
             placeholder={ph.summary}
-            value={p.resumen}
-            onChange={(v) => update({ ...data, perfil: { ...p, resumen: v } }, 'perfil.resumen')}
+            value={p.summary}
+            onChange={(v) => update({ ...data, profile: { ...p, summary: v } }, 'perfil.resumen')}
             counter={<span className={'counter' + (len > 600 ? ' counter-warn' : '')}>{len}/900</span>}
             wide
           />
@@ -113,37 +113,37 @@ export default function SectionFields({ section, data, update }: Props) {
       );
     }
 
-    case 'experiencia':
+    case 'experience':
       return (
         <ListEditor
-          items={data.experiencia}
-          onChange={(experiencia) => update({ ...data, experiencia })}
-          create={() => ({ id: uid('exp'), empresa: '', cargo: '', ciudad: '', fechas: '', funciones: [{ id: uid('fn'), texto: '' }] })}
+          items={data.experience}
+          onChange={(experience) => update({ ...data, experience })}
+          create={() => ({ id: uid('exp'), company: '', position: '', city: '', dates: '', duties: [{ id: uid('fn'), text: '' }] })}
           addLabel={f.addExperience}
-          title={(e) => [e.cargo, e.empresa].filter(Boolean).join(' · ')}
+          title={(e) => [e.position, e.company].filter(Boolean).join(' · ')}
         >
           {(e, set) => (
             <>
-              <Field label={f.position} value={e.cargo} placeholder={ph.position} onChange={(v) => set({ cargo: v })} required />
-              <Field label={f.company} value={e.empresa} placeholder={ph.company} onChange={(v) => set({ empresa: v })} required />
-              <Field label={f.city} value={e.ciudad} placeholder={ph.workCity} onChange={(v) => set({ ciudad: v })} />
-              <Field label={f.dates} value={e.fechas} placeholder={f.datesPlaceholder} onChange={(v) => set({ fechas: v })} maxLength={40} required />
+              <Field label={f.position} value={e.position} placeholder={ph.position} onChange={(v) => set({ position: v })} required />
+              <Field label={f.company} value={e.company} placeholder={ph.company} onChange={(v) => set({ company: v })} required />
+              <Field label={f.city} value={e.city} placeholder={ph.workCity} onChange={(v) => set({ city: v })} />
+              <Field label={f.dates} value={e.dates} placeholder={f.datesPlaceholder} onChange={(v) => set({ dates: v })} maxLength={40} required />
               <div className="field field-wide">
                 <span className="field-label">{f.duties}</span>
                 <ul className="duty-list">
-                  {e.funciones.map((fn, fi) => (
+                  {e.duties.map((fn, fi) => (
                     <li key={fn.id} className="duty-row">
                       <input
                         className="input"
-                        value={fn.texto}
+                        value={fn.text}
                         placeholder={f.dutyPlaceholder}
                         aria-label={`${f.duties} ${fi + 1}`}
                         maxLength={240}
-                        onChange={(ev) => set({ funciones: updateAt(e.funciones, fi, { ...fn, texto: ev.target.value }) })}
+                        onChange={(ev) => set({ duties: updateAt(e.duties, fi, { ...fn, text: ev.target.value }) })}
                         onKeyDown={(ev) => {
                           if (ev.key === 'Enter') {
                             ev.preventDefault();
-                            set({ funciones: [...e.funciones, { id: uid('fn'), texto: '' }] });
+                            set({ duties: [...e.duties, { id: uid('fn'), text: '' }] });
                           }
                         }}
                       />
@@ -152,7 +152,7 @@ export default function SectionFields({ section, data, update }: Props) {
                         className="icon-btn"
                         aria-label={f.moveUp}
                         disabled={fi === 0}
-                        onClick={() => set({ funciones: move(e.funciones, fi, fi - 1) })}
+                        onClick={() => set({ duties: move(e.duties, fi, fi - 1) })}
                       >
                         <Icon name="up" size={16} />
                       </button>
@@ -160,14 +160,14 @@ export default function SectionFields({ section, data, update }: Props) {
                         type="button"
                         className="icon-btn icon-btn-danger"
                         aria-label={f.remove}
-                        onClick={() => set({ funciones: removeAt(e.funciones, fi) })}
+                        onClick={() => set({ duties: removeAt(e.duties, fi) })}
                       >
                         <Icon name="x" size={16} />
                       </button>
                     </li>
                   ))}
                 </ul>
-                <button type="button" className="btn btn-link" onClick={() => set({ funciones: [...e.funciones, { id: uid('fn'), texto: '' }] })}>
+                <button type="button" className="btn btn-link" onClick={() => set({ duties: [...e.duties, { id: uid('fn'), text: '' }] })}>
                   <Icon name="plus" size={15} />
                   {f.addFunction}
                 </button>
@@ -177,43 +177,43 @@ export default function SectionFields({ section, data, update }: Props) {
         </ListEditor>
       );
 
-    case 'formacion':
+    case 'education':
       return (
         <ListEditor
-          items={data.formacion}
-          onChange={(formacion) => update({ ...data, formacion })}
-          create={() => ({ id: uid('edu'), institucion: '', titulo: '', anioInicio: '', anioFin: '', enCurso: false })}
+          items={data.education}
+          onChange={(education) => update({ ...data, education })}
+          create={() => ({ id: uid('edu'), institution: '', title: '', startYear: '', endYear: '', inProgress: false })}
           addLabel={f.addEducation}
-          title={(e) => [e.titulo, e.institucion].filter(Boolean).join(' · ')}
+          title={(e) => [e.title, e.institution].filter(Boolean).join(' · ')}
         >
           {(e, set) => (
             <>
-              <Field label={f.degree} value={e.titulo} placeholder={ph.degree} onChange={(v) => set({ titulo: v })} required />
-              <Field label={f.institution} value={e.institucion} placeholder={ph.institution} onChange={(v) => set({ institucion: v })} required />
+              <Field label={f.degree} value={e.title} placeholder={ph.degree} onChange={(v) => set({ title: v })} required />
+              <Field label={f.institution} value={e.institution} placeholder={ph.institution} onChange={(v) => set({ institution: v })} required />
               <Field
                 label={f.startYear}
                 inputMode="numeric"
                 placeholder={ph.year}
-                value={e.anioInicio}
+                value={e.startYear}
                 mask={maskYear}
-                onChange={(v) => set({ anioInicio: v })}
+                onChange={(v) => set({ startYear: v })}
                 validate={(v) => yearError('', v, t)}
                 required
               />
-              {!e.enCurso && (
+              {!e.inProgress && (
                 <Field
                   label={f.endYear}
                   inputMode="numeric"
                   placeholder={ph.year}
-                  value={e.anioFin}
+                  value={e.endYear}
                   mask={maskYear}
-                  onChange={(v) => set({ anioFin: v })}
-                  validate={(v) => yearError(e.anioInicio, v, t)}
+                  onChange={(v) => set({ endYear: v })}
+                  validate={(v) => yearError(e.startYear, v, t)}
                   required
                 />
               )}
               <label className="checkbox field-wide">
-                <input type="checkbox" checked={e.enCurso} onChange={(ev) => set({ enCurso: ev.target.checked, anioFin: ev.target.checked ? '' : e.anioFin })} />
+                <input type="checkbox" checked={e.inProgress} onChange={(ev) => set({ inProgress: ev.target.checked, endYear: ev.target.checked ? '' : e.endYear })} />
                 {f.inProgress}
               </label>
             </>
@@ -221,58 +221,58 @@ export default function SectionFields({ section, data, update }: Props) {
         </ListEditor>
       );
 
-    case 'competencias':
-      return <ChipsEditor values={data.competencias} onChange={(competencias) => update({ ...data, competencias })} />;
+    case 'competencies':
+      return <ChipsEditor values={data.competencies} onChange={(competencies) => update({ ...data, competencies })} />;
 
-    case 'habilidades':
+    case 'skills':
       return (
         <ListEditor
-          items={data.habilidadesTecnicas}
-          onChange={(habilidadesTecnicas) => update({ ...data, habilidadesTecnicas })}
-          create={() => ({ id: uid('hab'), herramienta: '', descripcion: '' })}
+          items={data.technicalSkills}
+          onChange={(technicalSkills) => update({ ...data, technicalSkills })}
+          create={() => ({ id: uid('skill'), tool: '', description: '' })}
           addLabel={f.addSkill}
-          title={(h) => h.herramienta}
+          title={(h) => h.tool}
         >
           {(h, set) => (
             <>
-              <Field label={f.tool} value={h.herramienta} placeholder={ph.tool} onChange={(v) => set({ herramienta: v })} required />
-              <Field label={f.description} value={h.descripcion} placeholder={ph.detail} onChange={(v) => set({ descripcion: v })} />
+              <Field label={f.tool} value={h.tool} placeholder={ph.tool} onChange={(v) => set({ tool: v })} required />
+              <Field label={f.description} value={h.description} placeholder={ph.detail} onChange={(v) => set({ description: v })} />
             </>
           )}
         </ListEditor>
       );
 
-    case 'idiomas':
+    case 'languages':
       return (
         <ListEditor
-          items={data.idiomas}
-          onChange={(idiomas) => update({ ...data, idiomas })}
-          create={() => ({ id: uid('idi'), nombre: '', nivel: '' })}
+          items={data.languages}
+          onChange={(languages) => update({ ...data, languages })}
+          create={() => ({ id: uid('lang'), name: '', level: '' })}
           addLabel={f.addLanguage}
-          title={(i) => i.nombre}
+          title={(i) => i.name}
         >
           {(i, set) => (
             <>
-              <Field label={f.language} value={i.nombre} placeholder={ph.language} onChange={(v) => set({ nombre: v })} required />
-              <Field label={f.level} value={i.nivel} options={NIVELES_IDIOMA[idioma]} onChange={(v) => set({ nivel: v })} required />
+              <Field label={f.language} value={i.name} placeholder={ph.language} onChange={(v) => set({ name: v })} required />
+              <Field label={f.level} value={i.level} options={LANGUAGE_LEVELS[lang]} onChange={(v) => set({ level: v })} required />
             </>
           )}
         </ListEditor>
       );
 
-    case 'certificaciones':
+    case 'certifications':
       return (
         <ListEditor
-          items={data.certificaciones}
-          onChange={(certificaciones) => update({ ...data, certificaciones })}
-          create={() => ({ id: uid('cer'), curso: '', institucion: '' })}
+          items={data.certifications}
+          onChange={(certifications) => update({ ...data, certifications })}
+          create={() => ({ id: uid('cert'), course: '', institution: '' })}
           addLabel={f.addCertification}
-          title={(c) => c.curso}
+          title={(c) => c.course}
         >
           {(c, set) => (
             <>
-              <Field label={f.course} value={c.curso} placeholder={ph.course} onChange={(v) => set({ curso: v })} required />
-              <Field label={f.institution} value={c.institucion} placeholder={ph.issuer} onChange={(v) => set({ institucion: v })} />
+              <Field label={f.course} value={c.course} placeholder={ph.course} onChange={(v) => set({ course: v })} required />
+              <Field label={f.institution} value={c.institution} placeholder={ph.issuer} onChange={(v) => set({ institution: v })} />
             </>
           )}
         </ListEditor>
@@ -300,7 +300,7 @@ function ChipsEditor({ values, onChange }: { values: string[]; onChange: (v: str
           className="input"
           value={input}
           placeholder={t.ph.competency}
-          aria-label={t.sections.competencias}
+          aria-label={t.sections.competencies}
           maxLength={60}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {

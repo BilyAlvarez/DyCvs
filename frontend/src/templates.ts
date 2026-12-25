@@ -1,21 +1,21 @@
-import type { PlantillaId, Tipografia } from './types';
+import type { TemplateId, FontFamily } from './types';
 
 interface TemplateDef {
   layout: 'sidebar' | 'single';
   mono?: boolean;
-  font?: Tipografia;
+  font?: FontFamily;
 }
 
-export const TEMPLATES: Record<PlantillaId, TemplateDef> = {
-  moderno: { layout: 'sidebar' },
-  elegante: { layout: 'sidebar' },
-  clasico: { layout: 'single', mono: true, font: 'serif' },
-  minimalista: { layout: 'single' },
-  ejecutivo: { layout: 'single', font: 'serif' },
-  compacto: { layout: 'sidebar' },
-  creativo: { layout: 'sidebar' },
-  tecnico: { layout: 'sidebar' },
-  cronologico: { layout: 'single' },
+export const TEMPLATES: Record<TemplateId, TemplateDef> = {
+  modern: { layout: 'sidebar' },
+  elegant: { layout: 'sidebar' },
+  classic: { layout: 'single', mono: true, font: 'serif' },
+  minimal: { layout: 'single' },
+  executive: { layout: 'single', font: 'serif' },
+  compact: { layout: 'sidebar' },
+  creative: { layout: 'sidebar' },
+  technical: { layout: 'sidebar' },
+  chronological: { layout: 'single' },
 };
 
-export const templateFont = (id: PlantillaId): Tipografia => TEMPLATES[id].font ?? 'sans';
+export const templateFont = (id: TemplateId): FontFamily => TEMPLATES[id].font ?? 'sans';

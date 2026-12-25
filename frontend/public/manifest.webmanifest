@@ -1,8 +1,8 @@
 {
-  "name": "DyCvs · Generador de CV",
+  "name": "DyCvs · CV builder",
   "short_name": "DyCvs",
-  "description": "Crea tu hoja de vida con vista previa en vivo y exportación a PDF y Word.",
-  "lang": "es",
+  "description": "Build your CV with a live preview and export it to PDF and Word.",
+  "lang": "en",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#f4f5f7",

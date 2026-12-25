@@ -1,7 +1,7 @@
-export function formatCedula(value = '', prefix = 'C.I. '): string {
-  const limpio = value.trim();
-  if (!limpio) return '';
-  return limpio.toUpperCase().startsWith(prefix.trim().toUpperCase()) ? limpio : `${prefix}${limpio}`;
+export function formatIdNumber(value = '', prefix = 'C.I. '): string {
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  return trimmed.toUpperCase().startsWith(prefix.trim().toUpperCase()) ? trimmed : `${prefix}${trimmed}`;
 }
 
 export function isValidEmail(email = ''): boolean {

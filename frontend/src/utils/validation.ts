@@ -19,45 +19,45 @@ export function validateSection(section: SectionKey, data: CVData, t: Dict): str
 
   switch (section) {
     case 'personal': {
-      const dp = data.datosPersonales;
-      need(empty(dp.nombre), f.name);
-      need(empty(dp.correo) || !isValidEmail(dp.correo), f.email);
-      need(empty(dp.telefono) || !isValidPhone(dp.telefono), f.phone);
+      const dp = data.personal;
+      need(empty(dp.name), f.name);
+      need(empty(dp.email) || !isValidEmail(dp.email), f.email);
+      need(empty(dp.phone) || !isValidPhone(dp.phone), f.phone);
       need(!empty(dp.linkedin) && !isValidUrl(dp.linkedin ?? ''), f.linkedin);
-      need(!empty(dp.sitioWeb) && !isValidUrl(dp.sitioWeb ?? ''), f.website);
+      need(!empty(dp.website) && !isValidUrl(dp.website ?? ''), f.website);
       break;
     }
-    case 'experiencia':
-      data.experiencia.forEach((e, i) => {
+    case 'experience':
+      data.experience.forEach((e, i) => {
         const n = ` (${i + 1})`;
-        need(empty(e.cargo), f.position + n);
-        need(empty(e.empresa), f.company + n);
-        need(empty(e.fechas), f.dates + n);
+        need(empty(e.position), f.position + n);
+        need(empty(e.company), f.company + n);
+        need(empty(e.dates), f.dates + n);
       });
       break;
-    case 'formacion':
-      data.formacion.forEach((e, i) => {
+    case 'education':
+      data.education.forEach((e, i) => {
         const n = ` (${i + 1})`;
-        need(empty(e.titulo), f.degree + n);
-        need(empty(e.institucion), f.institution + n);
-        need(e.anioInicio.length !== 4, f.startYear + n);
-        need(!e.enCurso && (e.anioFin.length !== 4 || yearError(e.anioInicio, e.anioFin, t) !== null), f.endYear + n);
+        need(empty(e.title), f.degree + n);
+        need(empty(e.institution), f.institution + n);
+        need(e.startYear.length !== 4, f.startYear + n);
+        need(!e.inProgress && (e.endYear.length !== 4 || yearError(e.startYear, e.endYear, t) !== null), f.endYear + n);
       });
       break;
-    case 'habilidades':
-      data.habilidadesTecnicas.forEach((h, i) => need(empty(h.herramienta), `${f.tool} (${i + 1})`));
+    case 'skills':
+      data.technicalSkills.forEach((h, i) => need(empty(h.tool), `${f.tool} (${i + 1})`));
       break;
-    case 'idiomas':
-      data.idiomas.forEach((l, i) => {
-        need(empty(l.nombre), `${f.language} (${i + 1})`);
-        need(empty(l.nivel), `${f.level} (${i + 1})`);
+    case 'languages':
+      data.languages.forEach((l, i) => {
+        need(empty(l.name), `${f.language} (${i + 1})`);
+        need(empty(l.level), `${f.level} (${i + 1})`);
       });
       break;
-    case 'certificaciones':
-      data.certificaciones.forEach((c, i) => need(empty(c.curso), `${f.course} (${i + 1})`));
+    case 'certifications':
+      data.certifications.forEach((c, i) => need(empty(c.course), `${f.course} (${i + 1})`));
       break;
-    case 'perfil':
-    case 'competencias':
+    case 'profile':
+    case 'competencies':
       break;
   }
   return out;

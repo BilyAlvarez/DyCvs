@@ -4,17 +4,17 @@ import { emptyCV } from '../../src/data';
 import { sampleCV } from '../../src/sample';
 
 describe('completeness', () => {
-  it('un CV vacío está al 0 %', () => {
+  it('an empty CV is at 0 %', () => {
     expect(completeness(emptyCV())).toBe(0);
   });
 
-  it('el ejemplo está completo', () => {
+  it('the sample is complete', () => {
     expect(completeness(sampleCV('es'))).toBe(100);
   });
 
-  it('exige un correo válido en datos personales', () => {
+  it('requires a valid email in personal details', () => {
     const cv = sampleCV('es');
-    cv.datosPersonales.correo = 'no-es-correo';
+    cv.personal.email = 'not-an-email';
     expect(sectionStatus(cv).personal).toBe(false);
   });
 });

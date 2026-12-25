@@ -40,12 +40,12 @@ const BI: Record<string, string> = {
   alert: 'exclamation-triangle',
   search: 'search',
   swap: 'arrow-left-right',
-  ciudad: 'geo-alt-fill',
-  telefono: 'telephone-fill',
-  correo: 'envelope-fill',
+  city: 'geo-alt-fill',
+  phone: 'telephone-fill',
+  email: 'envelope-fill',
   linkedin: 'linkedin',
   web: 'globe',
-  cedula: 'person-vcard-fill',
+  idNumber: 'person-vcard-fill',
 };
 
 interface Props {

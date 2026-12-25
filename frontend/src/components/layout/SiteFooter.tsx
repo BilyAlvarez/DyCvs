@@ -1,6 +1,6 @@
 import { useLang } from '../../i18n/LanguageContext';
 
-const REPO = 'https://github.com/BilyAlvarez/DynamicCVs';
+const REPO = 'https://github.com/BilyAlvarez/DyCvs';
 
 export default function SiteFooter({ compact = false }: { compact?: boolean }) {
   const { t } = useLang();

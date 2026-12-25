@@ -3,6 +3,7 @@ const cors = require('cors');
 const { generatePdf } = require('../services/cvPdf');
 const { generateDocx } = require('../services/cvDocx');
 const { isValidData, normalizeData, normalizeOptions, fileName } = require('../services/normalize');
+const { migrateKeys } = require('../services/legacy');
 
 const app = express();
 
@@ -18,13 +19,13 @@ app.use(express.json({ limit: '1mb' }));
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
 function parse(req, res) {
-  const { data, paleta, settings } = req.body || {};
+  const { data, palette, settings } = migrateKeys(req.body || {});
   if (!isValidData(data)) {
-    res.status(400).json({ error: 'Datos de CV inválidos' });
+    res.status(400).json({ error: 'Invalid CV data' });
     return null;
   }
   const clean = normalizeData(data);
-  return { data: clean, opts: normalizeOptions(paleta, settings) };
+  return { data: clean, opts: normalizeOptions(palette, settings) };
 }
 
 const attachment = (res, type, name) => {
@@ -42,7 +43,7 @@ app.post('/generate/pdf', async (req, res) => {
     return res.send(pdf);
   } catch (err) {
     console.error(err);
-    return res.status(500).json({ error: 'No se pudo generar el PDF' });
+    return res.status(500).json({ error: 'Could not generate the PDF' });
   }
 });
 
@@ -55,16 +56,16 @@ app.post('/generate/word', async (req, res) => {
     return res.send(docx);
   } catch (err) {
     console.error(err);
-    return res.status(500).json({ error: 'No se pudo generar el Word' });
+    return res.status(500).json({ error: 'Could not generate the Word document' });
   }
 });
 
-app.use((req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
+app.use((req, res) => res.status(404).json({ error: 'Route not found' }));
 
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
   const status = err.type === 'entity.too.large' ? 413 : err.type === 'entity.parse.failed' ? 400 : 500;
-  return res.status(status).json({ error: status === 500 ? 'Error interno' : 'Solicitud inválida' });
+  return res.status(status).json({ error: status === 500 ? 'Internal error' : 'Invalid request' });
 });
 
 module.exports = app;
