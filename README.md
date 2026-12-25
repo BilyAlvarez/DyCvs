@@ -4,7 +4,7 @@ Generador de hojas de vida con vista previa en vivo, nueve plantillas profesiona
 
 ## Demo
 
-https://bilyalvarez.github.io/DynamicCVs/
+[https://bilyalvarez.github.io/DyCVs/](https://bilyalvarez.github.io/DyCvs/)
 
 La demo es estática: guarda los borradores en el navegador y exporta con la impresión del navegador o en JSON. El PDF y el Word del servidor están disponibles al ejecutar el backend.
 
