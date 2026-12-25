@@ -20,8 +20,8 @@ export function contrastRatio(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-export function isReadable(primary: string, text: string): { pass: boolean; ratio: number } {
-  const ratio = contrastRatio(primary, text);
+export function isReadable(background: string, text: string): { pass: boolean; ratio: number } {
+  const ratio = contrastRatio(background, text);
   return { pass: ratio >= 4.5, ratio };
 }
 
@@ -30,4 +30,15 @@ export function ensureTextColor(background: string, preferred: string[] = ['#fff
     if (isReadable(background, c).pass) return c;
   }
   return preferred[preferred.length - 1];
+}
+
+export function darken(hex: string, amount: number): string {
+  const { r, g, b } = hexToRgb(hex);
+  const f = (v: number) => Math.max(0, Math.min(255, Math.round(v * (1 - amount)))).toString(16).padStart(2, '0');
+  return `#${f(r)}${f(g)}${f(b)}`;
+}
+
+export function swapColors<T extends { primary: string; accent: string; sidebar: string; textLight: string }>(c: T): T {
+  const primary = c.accent;
+  return { ...c, primary, accent: c.primary, sidebar: darken(primary, 0.18), textLight: ensureTextColor(primary) };
 }

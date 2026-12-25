@@ -1,6 +1,18 @@
 const app = require('./app');
-const port = process.env.PORT || 3000;
+const { closeBrowser } = require('../services/browser');
 
-app.listen(port, () => {
-  console.log(`DynamicCVs backend listening on ${port}`);
+const port = Number(process.env.PORT) || 3000;
+
+const server = app.listen(port, () => {
+  console.log(`DyCvs backend en http://localhost:${port}`);
 });
+
+const shutdown = () => {
+  server.close(async () => {
+    await closeBrowser();
+    process.exit(0);
+  });
+};
+
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

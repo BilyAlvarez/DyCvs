@@ -1,23 +1,16 @@
-const puppeteer = require('puppeteer');
+const { TEMPLATES } = require('./templates');
+const fs = require('fs');
+const path = require('path');
+const { getBrowser } = require('./browser');
+const { labelsFor } = require('./labels');
+const { displayUrl, formatCedula } = require('./normalize');
 
-function esc(s = '') {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+const CSS_PATH = process.env.CV_CSS_PATH || path.resolve(__dirname, '../../frontend/src/styles/cv.css');
 
-function styleFromColors(c) {
-  const s = c || {};
-  return {
-    primary: s.primary || '#00838F',
-    accent: s.accent || '#FF7043',
-    sidebar: s.sidebar || s.primary || '#006064',
-    background: s.background || '#F8F9FA',
-    text: s.text || '#212121',
-    textLight: s.textLight || '#FFFFFF',
-  };
+let cssCache = null;
+function cvCss() {
+  if (cssCache === null) cssCache = fs.readFileSync(CSS_PATH, 'utf8');
+  return cssCache;
 }
 
 const FONTS = {
@@ -26,127 +19,153 @@ const FONTS = {
   mono: "'Courier New', monospace",
 };
 
-function renderCVHTML(data, opts = {}) {
-  const paleta = opts.paleta;
-  const plantilla = opts.plantilla || 'karilyn';
-  const tipografia = opts.tipografia || 'sans';
-  const c = styleFromColors(paleta && paleta.colors);
-  const isHar = plantilla === 'harvard';
-  const d = {
-    datosPersonales: data.datosPersonales || {},
-    perfil: data.perfil || {},
-    formacion: data.formacion || [],
-    experiencia: data.experiencia || [],
-    competencias: data.competencias || [],
-    habilidadesTecnicas: data.habilidadesTecnicas || [],
-    idiomas: data.idiomas || [],
-    certificaciones: data.certificaciones || [],
-  };
+const ICON_FILES = {
+  ciudad: 'geo-alt-fill',
+  telefono: 'telephone-fill',
+  correo: 'envelope-fill',
+  web: 'globe',
+  linkedin: 'linkedin',
+  cedula: 'person-vcard-fill',
+};
 
-  const bullets = (funciones) =>
-    funciones
-      .map((f) => f.texto && `<li>${esc(f.texto)}</li>`)
-      .filter(Boolean)
-      .join('');
+const ICONS = Object.fromEntries(
+  Object.entries(ICON_FILES).map(([key, file]) => {
+    const svg = fs.readFileSync(require.resolve(`bootstrap-icons/icons/${file}.svg`), 'utf8');
+    return [key, svg.replace(/width="16"/, 'width="12"').replace(/height="16"/, 'height="12"').replace(/class="[^"]*"/, 'aria-hidden="true"')];
+  })
+);
 
-  const contactList = [
-    d.datosPersonales.ciudad,
-    d.datosPersonales.telefono,
-    d.datosPersonales.correo,
-    d.datosPersonales.cedula && `C.I. ${esc(d.datosPersonales.cedula)}`,
-  ]
-    .filter(Boolean)
-    .map((x) => `<li>${esc(x)}</li>`)
-    .join('');
-
-  const sidebarHead = isHar ? {
-    family: FONTS[tipografia],
-    color: '#111111',
-    borderBottom: '3px solid #111111',
-    accent: '#111111',
-  } : {
-    family: FONTS[tipografia],
-    color: c.textLight,
-    borderBottom: 'none',
-    accent: c.accent,
-  };
-
-  const sidebarBg = isHar ? '#FFFFFF' : c.primary;
-  const sidebarColor = isHar ? '#111111' : c.textLight;
-  const contentCol = isHar ? '#111111' : c.primary;
-  const bannerBg = isHar ? '#FFFFFF' : c.sidebar;
-  const bannerColor = isHar ? '#111111' : c.textLight;
-
-  const sidebarBlocks = [];
-  if (contactList) sidebarBlocks.push({ title: 'Contacto', html: `<ul class="contact-list">${contactList}</ul>` });
-  if (d.competencias.length) sidebarBlocks.push({ title: 'Competencias', html: `<ul>${d.competencias.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` });
-  if (d.habilidadesTecnicas.length) sidebarBlocks.push({ title: 'Habilidades técnicas', html: `<ul>${d.habilidadesTecnicas.map((h) => `<li><strong>${esc(h.herramienta)}</strong>${h.descripcion ? ` — ${esc(h.descripcion)}` : ''}</li>`).join('')}</ul>` });
-  if (d.idiomas.length) sidebarBlocks.push({ title: 'Idiomas', html: `<ul>${d.idiomas.map((i) => `<li>${esc(i.nombre)} <span class="muted">${esc(i.nivel)}</span></li>`).join('')}</ul>` });
-  if (d.certificaciones.length) sidebarBlocks.push({ title: 'Certificaciones', html: `<ul>${d.certificaciones.map((rc) => `<li><strong>${esc(rc.curso)}</strong>${rc.institucion ? `<div class="muted">${esc(rc.institucion)}</div>` : ''}</li>`).join('')}</ul>` });
-
-  const sidebarHtml = sidebarBlocks
-    .map(
-      (b) =>
-        `<div class="block"><h3 style="color:${sidebarHead.accent};border-color:${sidebarHead.accent}">${b.title}</h3>${b.html}</div>`
-    )
-    .join('');
-
-  const contentHtml = [
-    d.perfil.resumen && `<div class="block"><h3 style="color:${contentCol};border-color:${contentCol}">Perfil</h3><p>${esc(d.perfil.resumen)}</p></div>`,
-    d.experiencia.length && `<div class="block"><h3 style="color:${contentCol};border-color:${contentCol}">Experiencia laboral</h3>${d.experiencia.map((e) => `<div class="entry"><h4>${e.fechas ? `<span class="date">${esc(e.fechas)}</span>` : ''}${esc(e.cargo)}${e.empresa ? `<span class="muted"> — ${esc(e.empresa)}</span>` : ''}</h4><div class="muted">${esc(e.ciudad)}</div>${e.funciones.filter((f) => f.texto).length ? `<ul>${bullets(e.funciones)}</ul>` : ''}</div>`).join('')}</div>`,
-    d.formacion.length && `<div class="block"><h3 style="color:${contentCol};border-color:${contentCol}">Formación</h3>${d.formacion.map((f) => `<div class="entry"><h4>${f.anioInicio ? `<span class="date">${esc(f.anioInicio)}${f.enCurso ? ' — En curso' : f.anioFin ? ` — ${esc(f.anioFin)}` : ''}</span>` : ''}${esc(f.titulo)}${f.institucion ? `<span class="muted"> — ${esc(f.institucion)}</span>` : ''}</h4></div>`).join('')}</div>`,
-  ]
-    .filter(Boolean)
-    .join('');
-
-  return `<!doctype html><html><head><meta charset="utf-8"><style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: ${FONTS[tipografia]}; color: ${c.text}; font-size: 13px; line-height: 1.45; }
-    .cv { width: 100%; background: ${isHar ? '#FFFFFF' : c.background}; }
-    .banner { background: ${bannerBg}; color: ${bannerColor}; padding: ${isHar ? '24px 28px 12px' : '26px 30px'}; ${isHar ? 'border-bottom: 3px solid #111111;' : ''} }
-    .banner h1 { font-size: ${isHar ? '28px' : '26px'}; letter-spacing: 0.5px; }
-    .banner p { margin-top: 4px; font-size: 15px; opacity: 0.9; }
-    .body { display: table; width: 100%; }
-    .side { display: table-cell; width: 34%; background: ${sidebarBg}; color: ${sidebarColor}; padding: 18px 16px; vertical-align: top; ${isHar ? 'border-right: 1px solid #ccc;' : ''} }
-    .content { display: table-cell; width: 66%; padding: 18px 22px; vertical-align: top; }
-    .block { margin-bottom: 14px; }
-    h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid currentColor; padding-bottom: 4px; margin-bottom: 8px; }
-    ul { padding-left: 18px; }
-    li { margin-bottom: 4px; }
-    ul.contact-list { list-style: none; padding-left: 0; }
-    .contact-list li { margin-bottom: 5px; }
-    .entry { margin-bottom: 10px; }
-    .entry h4 { margin-bottom: 2px; }
-    .date { color: #555; font-weight: 400; margin-right: 8px; font-size: 12px; }
-    .muted { opacity: 0.75; font-size: 12px; }
-  </style></head><body>
-    <div class="cv">
-      <div class="banner">
-        <h1>${esc(d.datosPersonales.nombre || 'Nombre Completo')}</h1>
-        ${d.perfil.titulo ? `<p>${esc(d.perfil.titulo)}</p>` : ''}
-      </div>
-      <div class="body">
-        <div class="side">${sidebarHtml}</div>
-        <div class="content">${contentHtml}</div>
-      </div>
-    </div>
-  </body></html>`;
+function esc(s = '') {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-async function generatePdf(data, paleta, opts = {}) {
-  const html = renderCVHTML(data, { paleta, ...opts });
-  const browser = await puppeteer.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+const icon = (name) => ICONS[name];
+
+const block = (title, body) => `<section class="cv-block"><h3 class="cv-block-title">${esc(title)}</h3>${body}</section>`;
+
+function renderCVHTML(d, opts) {
+  const { plantilla, tipografia, idioma, colors: c } = opts;
+  const L = labelsFor(idioma);
+  const dp = d.datosPersonales;
+  const single = TEMPLATES[plantilla].layout === 'single';
+
+  const contacto = [
+    dp.ciudad && ['ciudad', dp.ciudad],
+    dp.telefono && ['telefono', dp.telefono],
+    dp.correo && ['correo', dp.correo],
+    dp.linkedin && ['linkedin', displayUrl(dp.linkedin)],
+    dp.sitioWeb && ['web', displayUrl(dp.sitioWeb)],
+    dp.cedula && ['cedula', formatCedula(dp.cedula, L.id)],
+  ].filter(Boolean);
+
+  const side = [];
+  if (!single && contacto.length) {
+    side.push(block(L.contact, `<ul class="cv-contact">${contacto.map(([i, t]) => `<li>${icon(i)}<span>${esc(t)}</span></li>`).join('')}</ul>`));
+  }
+  if (d.competencias.length) {
+    side.push(block(L.competencies, `<ul class="cv-tags">${d.competencias.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>`));
+  }
+  if (d.habilidadesTecnicas.length) {
+    side.push(
+      block(
+        L.technicalSkills,
+        `<ul class="cv-list">${d.habilidadesTecnicas
+          .map((h) => `<li><strong>${esc(h.herramienta)}</strong>${h.descripcion ? `<span class="cv-muted"> · ${esc(h.descripcion)}</span>` : ''}</li>`)
+          .join('')}</ul>`
+      )
+    );
+  }
+  if (d.idiomas.length) {
+    side.push(
+      block(
+        L.languages,
+        `<ul class="cv-list">${d.idiomas
+          .map((i) => `<li><strong>${esc(i.nombre)}</strong>${i.nivel ? `<span class="cv-muted"> · ${esc(i.nivel)}</span>` : ''}</li>`)
+          .join('')}</ul>`
+      )
+    );
+  }
+  if (d.certificaciones.length) {
+    side.push(
+      block(
+        L.certifications,
+        `<ul class="cv-list">${d.certificaciones
+          .map((x) => `<li><strong>${esc(x.curso)}</strong>${x.institucion ? `<div class="cv-muted">${esc(x.institucion)}</div>` : ''}</li>`)
+          .join('')}</ul>`
+      )
+    );
+  }
+
+  const main = [];
+  if (d.perfil.resumen) main.push(block(L.profile, `<p class="cv-summary">${esc(d.perfil.resumen)}</p>`));
+  if (d.experiencia.length) {
+    main.push(
+      block(
+        L.experience,
+        d.experiencia
+          .map(
+            (e) => `<article class="cv-entry">
+              <div class="cv-entry-head"><h4>${esc(e.cargo)}${e.empresa ? `<span class="cv-org"> · ${esc(e.empresa)}</span>` : ''}</h4>${e.fechas ? `<span class="cv-date">${esc(e.fechas)}</span>` : ''}</div>
+              ${e.ciudad ? `<div class="cv-muted">${esc(e.ciudad)}</div>` : ''}
+              ${e.funciones.length ? `<ul class="cv-bullets">${e.funciones.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
+            </article>`
+          )
+          .join('')
+      )
+    );
+  }
+  if (d.formacion.length) {
+    main.push(
+      block(
+        L.education,
+        d.formacion
+          .map((f) => {
+            const fechas = [f.anioInicio, f.enCurso ? L.inProgress : f.anioFin].filter(Boolean).join(' — ');
+            return `<article class="cv-entry"><div class="cv-entry-head"><h4>${esc(f.titulo)}${f.institucion ? `<span class="cv-org"> · ${esc(f.institucion)}</span>` : ''}</h4>${fechas ? `<span class="cv-date">${esc(fechas)}</span>` : ''}</div></article>`;
+          })
+          .join('')
+      )
+    );
+  }
+
+  const header = `<header class="cv-header">
+    <h1 class="cv-name">${esc(dp.nombre || L.namePlaceholder)}</h1>
+    ${d.perfil.titulo ? `<p class="cv-role">${esc(d.perfil.titulo)}</p>` : ''}
+    ${single && contacto.length ? `<p class="cv-contact-line">${contacto.map(([, t]) => esc(t)).join('  ·  ')}</p>` : ''}
+  </header>`;
+
+  const body = single
+    ? `<div class="cv-main">${main.join('')}${side.join('')}</div>`
+    : `<aside class="cv-side">${side.join('')}</aside><div class="cv-main">${main.join('')}</div>`;
+
+  const vars = `--cv-primary:${c.primary};--cv-accent:${c.accent};--cv-bg:${c.background};--cv-text:${c.text};--cv-sidebar:${c.sidebar};--cv-light:${c.textLight};font-family:${FONTS[tipografia]}`;
+
+  return `<!doctype html><html lang="${idioma}"><head><meta charset="utf-8"><title>${esc(dp.nombre || 'CV')}</title><style>
+    @page { size: A4; margin: 0; }
+    html, body { margin: 0; padding: 0; background: #fff; }
+    .cv { width: 210mm; min-height: 297mm; }
+    ${cvCss()}
+  </style></head><body><article class="cv cv-${plantilla}" style="${esc(vars)}">${header}<div class="cv-body">${body}</div></article></body></html>`;
+}
+
+async function generatePdf(data, opts) {
+  const html = renderCVHTML(data, opts);
+  const browser = await getBrowser();
+  const page = await browser.newPage();
   try {
-    const page = await browser.newPage();
-    await page.setContent(html, { waitUntil: 'networkidle0' });
-    const pdf = await page.pdf({
-      format: 'A4',
-      printBackground: true,
-      margin: { top: 0, right: 0, bottom: 0, left: 0 },
-    });
-    return pdf;
+    await page.setJavaScriptEnabled(false);
+    await page.setRequestInterception(true);
+    page.on('request', (req) => (req.url().startsWith('data:') ? req.continue() : req.abort()));
+    await page.setContent(html, { waitUntil: 'load' });
+    const pdf = await page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true });
+    return Buffer.from(pdf);
   } finally {
-    await browser.close();
+    await page.close().catch(() => undefined);
   }
 }
 
