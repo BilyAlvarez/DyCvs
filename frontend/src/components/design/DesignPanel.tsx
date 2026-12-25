@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import type { CVSettings, Paleta } from '../../types';
-import { PALETAS, PLANTILLAS, TIPOGRAFIAS } from '../../data';
+import type { CVSettings, Palette } from '../../types';
+import { PALETTES, TEMPLATE_LIST, FONT_FAMILIES } from '../../data';
 import { ensureTextColor, isReadable, swapColors } from '../../utils/contrast';
 import { useLang } from '../../i18n/LanguageContext';
 import Icon from '../ui/Icon';
@@ -14,8 +14,8 @@ interface Props {
   onChange: (s: CVSettings) => void;
 }
 
-function Swatch({ paleta }: { paleta: Paleta }) {
-  const c = paleta.colors;
+function Swatch({ palette }: { palette: Palette }) {
+  const c = palette.colors;
   return (
     <span className="swatch" aria-hidden="true">
       <span style={{ background: c.sidebar }} />
@@ -27,34 +27,34 @@ function Swatch({ paleta }: { paleta: Paleta }) {
 }
 
 export default function DesignPanel({ settings, onChange }: Props) {
-  const { t, idioma } = useLang();
+  const { t, lang } = useLang();
   const d = t.design;
-  const sample = useMemo(() => sampleCV(idioma), [idioma]);
+  const sample = useMemo(() => sampleCV(lang), [lang]);
   const set = (patch: Partial<CVSettings>) => onChange({ ...settings, ...patch });
-  const paleta = settings.paleta ?? PALETAS[0];
-  const isCustom = !PALETAS.some((p) => p.id === paleta.id);
-  const contraste = isReadable(paleta.colors.primary, paleta.colors.textLight);
-  const isClasico = !!TEMPLATES[settings.plantilla].mono;
+  const palette = settings.palette ?? PALETTES[0];
+  const isCustom = !PALETTES.some((p) => p.id === palette.id);
+  const contrastInfo = isReadable(palette.colors.primary, palette.colors.textLight);
+  const isClassic = !!TEMPLATES[settings.template].mono;
 
-  const custom = (colors: Partial<Paleta['colors']>) =>
-    set({ paleta: { id: 'custom', name: d.custom, colors: { ...paleta.colors, ...colors } } });
+  const custom = (colors: Partial<Palette['colors']>) =>
+    set({ palette: { id: 'custom', name: d.custom, colors: { ...palette.colors, ...colors } } });
 
   return (
     <div className="design">
       <section className="panel" aria-labelledby="d-template">
         <h2 className="panel-title" id="d-template">{d.template}</h2>
         <div className="choice-grid choice-grid-templates" role="radiogroup" aria-labelledby="d-template">
-          {PLANTILLAS.map((id) => (
+          {TEMPLATE_LIST.map((id) => (
             <button
               key={id}
               type="button"
               role="radio"
-              aria-checked={settings.plantilla === id}
-              className={'choice' + (settings.plantilla === id ? ' is-active' : '')}
-              onClick={() => set({ plantilla: id, tipografia: templateFont(id) })}
+              aria-checked={settings.template === id}
+              className={'choice' + (settings.template === id ? ' is-active' : '')}
+              onClick={() => set({ template: id, font: templateFont(id) })}
             >
               <Thumb>
-                <CVPreview data={sample} paleta={paleta} plantilla={id} tipografia={templateFont(id)} />
+                <CVPreview data={sample} palette={palette} template={id} font={templateFont(id)} />
               </Thumb>
               <span className="choice-name">{t.templates[id]}</span>
               <span className="choice-hint">{t.templateHints[id]}</span>
@@ -66,15 +66,15 @@ export default function DesignPanel({ settings, onChange }: Props) {
       <section className="panel" aria-labelledby="d-font">
         <h2 className="panel-title" id="d-font">{d.typography}</h2>
         <div className="choice-grid choice-grid-3" role="radiogroup" aria-labelledby="d-font">
-          {TIPOGRAFIAS.map((f) => (
+          {FONT_FAMILIES.map((f) => (
             <button
               key={f.id}
               type="button"
               role="radio"
-              aria-checked={settings.tipografia === f.id}
-              className={'choice choice-font' + (settings.tipografia === f.id ? ' is-active' : '')}
+              aria-checked={settings.font === f.id}
+              className={'choice choice-font' + (settings.font === f.id ? ' is-active' : '')}
               style={{ fontFamily: f.family }}
-              onClick={() => set({ tipografia: f.id })}
+              onClick={() => set({ font: f.id })}
             >
               <span className="font-sample">Aa</span>
               <span className="choice-name">{t.fonts[f.id]}</span>
@@ -83,23 +83,23 @@ export default function DesignPanel({ settings, onChange }: Props) {
         </div>
       </section>
 
-      <section className={'panel' + (isClasico ? ' is-muted' : '')} aria-labelledby="d-palette">
+      <section className={'panel' + (isClassic ? ' is-muted' : '')} aria-labelledby="d-palette">
         <h2 className="panel-title" id="d-palette">{d.palette}</h2>
-        {isClasico && <p className="panel-hint">{t.templateHints.clasico}</p>}
+        {isClassic && <p className="panel-hint">{t.templateHints.classic}</p>}
         <div className="choice-grid choice-grid-palettes" role="radiogroup" aria-labelledby="d-palette">
-          {PALETAS.map((p) => (
+          {PALETTES.map((p) => (
             <button
               key={p.id}
               type="button"
               role="radio"
-              aria-checked={paleta.id === p.id}
-              className={'choice choice-palette' + (paleta.id === p.id ? ' is-active' : '')}
-              onClick={() => set({ paleta: p })}
-              disabled={isClasico}
+              aria-checked={palette.id === p.id}
+              className={'choice choice-palette' + (palette.id === p.id ? ' is-active' : '')}
+              onClick={() => set({ palette: p })}
+              disabled={isClassic}
             >
-              <Swatch paleta={p} />
+              <Swatch palette={p} />
               <span className="choice-name">{p.name}</span>
-              {paleta.id === p.id && <Icon name="check" size={16} className="choice-check" />}
+              {palette.id === p.id && <Icon name="check" size={16} className="choice-check" />}
             </button>
           ))}
         </div>
@@ -108,30 +108,30 @@ export default function DesignPanel({ settings, onChange }: Props) {
           <label className="color-field">
             <input
               type="color"
-              value={paleta.colors.primary}
-              disabled={isClasico}
+              value={palette.colors.primary}
+              disabled={isClassic}
               onChange={(e) => custom({ primary: e.target.value, sidebar: e.target.value, textLight: ensureTextColor(e.target.value) })}
             />
             <span>{d.primary}</span>
           </label>
           <label className="color-field">
-            <input type="color" value={paleta.colors.accent} disabled={isClasico} onChange={(e) => custom({ accent: e.target.value })} />
+            <input type="color" value={palette.colors.accent} disabled={isClassic} onChange={(e) => custom({ accent: e.target.value })} />
             <span>{d.accent}</span>
           </label>
           <button
             type="button"
             className="btn btn-secondary swap-btn"
-            onClick={() => custom(swapColors(paleta.colors))}
-            disabled={isClasico}
+            onClick={() => custom(swapColors(palette.colors))}
+            disabled={isClassic}
             aria-label={d.swap}
             title={d.swap}
           >
             <Icon name="swap" size={17} />
             <span>{d.swap}</span>
           </button>
-          {isCustom && !isClasico && (
-            <span className={'badge ' + (contraste.pass ? 'badge-ok' : 'badge-bad')}>
-              {d.contrast} {contraste.ratio.toFixed(1)}:1 · {contraste.pass ? d.contrastOk : d.contrastBad}
+          {isCustom && !isClassic && (
+            <span className={'badge ' + (contrastInfo.pass ? 'badge-ok' : 'badge-bad')}>
+              {d.contrast} {contrastInfo.ratio.toFixed(1)}:1 · {contrastInfo.pass ? d.contrastOk : d.contrastBad}
             </span>
           )}
         </div>

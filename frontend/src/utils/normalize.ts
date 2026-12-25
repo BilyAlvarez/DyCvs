@@ -1,9 +1,10 @@
 import type { CVData, CVSettings } from '../types';
 import { TEMPLATES } from '../templates';
-import { emptyCV, DEFAULT_SETTINGS, PALETAS } from '../data';
+import { emptyCV, DEFAULT_SETTINGS, PALETTES } from '../data';
 import { uid } from './ids';
+import { LEGACY_PALETTES, LEGACY_TEMPLATES, migrateKeys } from './legacy';
 
-export const STORAGE_VERSION = 3;
+export const STORAGE_VERSION = 4;
 
 type Loose = Record<string, unknown>;
 
@@ -13,62 +14,64 @@ const str = (v: unknown): string => (typeof v === 'string' ? v : v == null ? '' 
 export function normalizeData(raw: unknown): CVData {
   const base = emptyCV();
   if (!raw || typeof raw !== 'object') return base;
-  const r = raw as Loose;
-  const dp = (r.datosPersonales ?? {}) as Loose;
-  const pf = (r.perfil ?? {}) as Loose;
+  const r = migrateKeys(raw) as Loose;
+  const dp = (r.personal ?? {}) as Loose;
+  const pf = (r.profile ?? {}) as Loose;
 
   return {
-    datosPersonales: {
-      nombre: str(dp.nombre),
-      cedula: str(dp.cedula),
-      ciudad: str(dp.ciudad),
-      telefono: str(dp.telefono),
-      correo: str(dp.correo),
-      direccion: str(dp.direccion),
-      sitioWeb: str(dp.sitioWeb),
+    personal: {
+      name: str(dp.name),
+      idNumber: str(dp.idNumber),
+      city: str(dp.city),
+      phone: str(dp.phone),
+      email: str(dp.email),
+      address: str(dp.address),
+      website: str(dp.website),
       linkedin: str(dp.linkedin),
     },
-    perfil: { titulo: str(pf.titulo), resumen: str(pf.resumen) },
-    formacion: arr(r.formacion).map((f) => ({
+    profile: { title: str(pf.title), summary: str(pf.summary) },
+    education: arr(r.education).map((f) => ({
       id: str(f.id) || uid('edu'),
-      institucion: str(f.institucion),
-      titulo: str(f.titulo),
-      anioInicio: str(f.anioInicio),
-      anioFin: str(f.anioFin),
-      enCurso: Boolean(f.enCurso),
+      institution: str(f.institution),
+      title: str(f.title),
+      startYear: str(f.startYear),
+      endYear: str(f.endYear),
+      inProgress: Boolean(f.inProgress),
     })),
-    experiencia: arr(r.experiencia).map((e) => ({
+    experience: arr(r.experience).map((e) => ({
       id: str(e.id) || uid('exp'),
-      empresa: str(e.empresa),
-      cargo: str(e.cargo),
-      ciudad: str(e.ciudad),
-      fechas: str(e.fechas),
-      funciones: arr(e.funciones).map((f) => ({ id: str(f.id) || uid('fn'), texto: str(f.texto) })),
+      company: str(e.company),
+      position: str(e.position),
+      city: str(e.city),
+      dates: str(e.dates),
+      duties: arr(e.duties).map((f) => ({ id: str(f.id) || uid('fn'), text: str(f.text) })),
     })),
-    competencias: Array.isArray(r.competencias) ? (r.competencias as unknown[]).map(str).filter(Boolean) : [],
-    habilidadesTecnicas: arr(r.habilidadesTecnicas).map((h) => ({
-      id: str(h.id) || uid('hab'),
-      herramienta: str(h.herramienta),
-      descripcion: str(h.descripcion),
+    competencies: Array.isArray(r.competencies) ? (r.competencies as unknown[]).map(str).filter(Boolean) : [],
+    technicalSkills: arr(r.technicalSkills).map((h) => ({
+      id: str(h.id) || uid('skill'),
+      tool: str(h.tool),
+      description: str(h.description),
     })),
-    idiomas: arr(r.idiomas).map((i) => ({ id: str(i.id) || uid('idi'), nombre: str(i.nombre), nivel: str(i.nivel) })),
-    certificaciones: arr(r.certificaciones).map((c) => ({
-      id: str(c.id) || uid('cer'),
-      curso: str(c.curso),
-      institucion: str(c.institucion),
+    languages: arr(r.languages).map((i) => ({ id: str(i.id) || uid('lang'), name: str(i.name), level: str(i.level) })),
+    certifications: arr(r.certifications).map((c) => ({
+      id: str(c.id) || uid('cert'),
+      course: str(c.course),
+      institution: str(c.institution),
     })),
   };
 }
 
 export function normalizeSettings(raw: unknown): CVSettings {
   if (!raw || typeof raw !== 'object') return { ...DEFAULT_SETTINGS };
-  const r = raw as Partial<CVSettings>;
+  const r = migrateKeys(raw) as Partial<CVSettings>;
+  const template = LEGACY_TEMPLATES[r.template as string] ?? (r.template as string);
+  const legacyPalette = r.palette && LEGACY_PALETTES[r.palette.id] ? PALETTES.find((p) => p.id === LEGACY_PALETTES[r.palette!.id]) : undefined;
   return {
-    paleta: r.paleta && typeof r.paleta === 'object' && r.paleta.colors ? r.paleta : PALETAS[0],
-    plantilla: (r.plantilla as string) in TEMPLATES ? (r.plantilla as CVSettings['plantilla']) : 'moderno',
-    tipografia: ['sans', 'serif', 'mono'].includes(r.tipografia as string) ? (r.tipografia as CVSettings['tipografia']) : 'sans',
-    idioma: r.idioma === 'en' ? 'en' : 'es',
-    modo: r.modo === 'wizard' ? 'wizard' : 'form',
-    tema: r.tema === 'light' || r.tema === 'dark' ? r.tema : 'system',
+    palette: legacyPalette ?? (r.palette && typeof r.palette === 'object' && r.palette.colors ? r.palette : PALETTES[0]),
+    template: template in TEMPLATES ? (template as CVSettings['template']) : 'modern',
+    font: ['sans', 'serif', 'mono'].includes(r.font as string) ? (r.font as CVSettings['font']) : 'sans',
+    lang: r.lang === 'en' ? 'en' : 'es',
+    mode: r.mode === 'wizard' ? 'wizard' : 'form',
+    theme: r.theme === 'light' || r.theme === 'dark' ? r.theme : 'system',
   };
 }

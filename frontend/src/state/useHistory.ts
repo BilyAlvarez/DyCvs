@@ -12,15 +12,15 @@ type Action<T> =
   | { type: 'undo' }
   | { type: 'redo' };
 
-const LIMITE = 100;
-const VENTANA_MS = 800;
+const LIMIT = 100;
+const MERGE_WINDOW_MS = 800;
 
 function reducer<T>(state: History<T>, action: Action<T>): History<T> {
   switch (action.type) {
     case 'set':
       if (Object.is(action.value, state.present)) return state;
       if (action.merge && state.past.length) return { ...state, present: action.value, future: [] };
-      return { past: [...state.past, state.present].slice(-LIMITE), present: action.value, future: [] };
+      return { past: [...state.past, state.present].slice(-LIMIT), present: action.value, future: [] };
     case 'reset':
       return { past: [], present: action.value, future: [] };
     case 'undo':
@@ -39,7 +39,7 @@ export function useHistory<T>(initial: () => T) {
   const set = useCallback((value: T, group?: string) => {
     const now = Date.now();
     const prev = lastGroup.current;
-    const merge = Boolean(group && prev && prev.key === group && now - prev.at < VENTANA_MS);
+    const merge = Boolean(group && prev && prev.key === group && now - prev.at < MERGE_WINDOW_MS);
     lastGroup.current = group ? { key: group, at: now } : null;
     dispatch({ type: 'set', value, merge });
   }, []);

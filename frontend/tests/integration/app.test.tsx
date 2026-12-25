@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render, screen, cleanup, fireEvent, act, within } from '@testing-library/react';
 import App from '../../src/App';
+
+vi.hoisted(() => Object.defineProperty(navigator, 'language', { value: 'es-ES', configurable: true }));
 
 const wait = (ms: number) => act(() => new Promise((r) => setTimeout(r, ms)));
 
@@ -10,25 +12,25 @@ const openNew = () => {
   fireEvent.click(screen.getByRole('button', { name: /Nuevo CV/ }));
 };
 
-describe('Pantalla de inicio', () => {
+describe('Home screen', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => cleanup());
 
-  it('muestra la bienvenida, las acciones y las plantillas', () => {
+  it('shows the welcome, the actions and the templates', () => {
     render(<App />);
     expect(screen.getByText('¿Qué CV vamos a crear hoy?')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Desde un ejemplo/ })).toBeTruthy();
     expect(screen.getAllByText('Usar plantilla').length).toBe(9);
   });
 
-  it('crear desde una plantilla abre el asistente con esa plantilla', () => {
+  it('creating from a template opens the wizard with that template', () => {
     render(<App />);
     fireEvent.click(screen.getAllByRole('button', { name: /Clásico/ })[0]);
     expect(screen.getByText('Crea tu CV paso a paso')).toBeTruthy();
-    expect(document.querySelector('.workspace .cv-clasico')).toBeTruthy();
+    expect(document.querySelector('.workspace .cv-classic')).toBeTruthy();
   });
 
-  it('el ejemplo crea un borrador que aparece al volver al inicio y se puede renombrar', async () => {
+  it('the sample creates a draft that shows up back on home and can be renamed', async () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Desde un ejemplo/ }));
     expect(screen.getAllByRole('tab', { name: /Datos personales/ }).length).toBe(1);
@@ -43,7 +45,7 @@ describe('Pantalla de inicio', () => {
     expect(localStorage.getItem('dynamiccvs_drafts')).toContain('CV para banca');
   });
 
-  it('guarda las preferencias de idioma aparte', () => {
+  it('stores the language preference separately', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /^Idioma:/ }));
     expect(screen.getByText('What CV are we creating today?')).toBeTruthy();
@@ -55,20 +57,20 @@ describe('Editor', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => cleanup());
 
-  it('refleja en la vista previa lo que se escribe y deshace y rehace con los botones', async () => {
+  it('mirrors typing in the preview and undoes and redoes with the buttons', async () => {
     openNew();
-    const nombre = screen.getAllByLabelText(/Nombre completo/)[0] as HTMLInputElement;
-    fireEvent.change(nombre, { target: { value: 'Luis Gómez' } });
-    expect(screen.getAllByText('Luis Gómez').length).toBeGreaterThan(0);
+    const name = screen.getAllByLabelText(/Nombre completo/)[0] as HTMLInputElement;
+    fireEvent.change(name, { target: { value: 'Name Surname' } });
+    expect(screen.getAllByText('Name Surname').length).toBeGreaterThan(0);
     const undo = screen.getByRole('button', { name: /Deshacer/ }) as HTMLButtonElement;
     expect(undo.disabled).toBe(false);
     fireEvent.click(undo);
-    expect(screen.queryAllByText('Luis Gómez').length).toBe(0);
+    expect(screen.queryAllByText('Name Surname').length).toBe(0);
     fireEvent.click(screen.getByRole('button', { name: /Rehacer/ }));
-    expect(screen.getAllByText('Luis Gómez').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Name Surname').length).toBeGreaterThan(0);
   });
 
-  it('el asistente no avanza si faltan campos obligatorios y avisa en un toast', () => {
+  it('the wizard does not advance with missing required fields and warns in a toast', () => {
     openNew();
     fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
     expect(screen.getByText(/Completa o corrige: Nombre completo, Correo electrónico, Teléfono/)).toBeTruthy();
@@ -76,7 +78,7 @@ describe('Editor', () => {
     expect(screen.getByText('Datos personales', { selector: 'h2' })).toBeTruthy();
   });
 
-  it('aplica máscaras al teléfono y al documento', () => {
+  it('masks the phone and the ID number', () => {
     openNew();
     const tel = screen.getAllByLabelText(/Teléfono/)[0] as HTMLInputElement;
     fireEvent.change(tel, { target: { value: '+18095550123' } });
@@ -86,7 +88,7 @@ describe('Editor', () => {
     expect(doc.value).toBe('001-1234567-8');
   });
 
-  it('saltar el asistente abre las pestañas de edición', () => {
+  it('skipping the wizard opens the editing tabs', () => {
     openNew();
     fireEvent.click(screen.getByRole('button', { name: 'Saltar al editor' }));
     const tab = screen.getByRole('tab', { name: /Experiencia laboral/ });
@@ -94,9 +96,9 @@ describe('Editor', () => {
     expect(tab.getAttribute('aria-selected')).toBe('true');
   });
 
-  it('confirma en un modal antes de vaciar el CV', async () => {
+  it('asks for confirmation in a modal before clearing the CV', async () => {
     openNew();
-    fireEvent.change(screen.getAllByLabelText(/Nombre completo/)[0], { target: { value: 'Ana' } });
+    fireEvent.change(screen.getAllByLabelText(/Nombre completo/)[0], { target: { value: 'Name 1' } });
     fireEvent.click(screen.getByRole('button', { name: 'Más opciones' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Empezar de cero' }));
     expect(screen.getByText('¿Empezar de cero?')).toBeTruthy();
@@ -106,19 +108,19 @@ describe('Editor', () => {
     expect((screen.getAllByLabelText(/Nombre completo/)[0] as HTMLInputElement).value).toBe('');
   });
 
-  it('conserva los datos del borrador en localStorage', async () => {
+  it('keeps the draft data in localStorage', async () => {
     openNew();
-    fireEvent.change(screen.getAllByLabelText(/Nombre completo/)[0], { target: { value: 'Analista' } });
+    fireEvent.change(screen.getAllByLabelText(/Nombre completo/)[0], { target: { value: 'Analyst' } });
     await wait(500);
-    expect(localStorage.getItem('dynamiccvs_drafts')).toContain('Analista');
+    expect(localStorage.getItem('dynamiccvs_drafts')).toContain('Analyst');
   });
 });
 
-describe('Buscador de borradores', () => {
+describe('Draft search', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => cleanup());
 
-  it('filtra sin importar acentos ni mayúsculas y por empresa', () => {
+  it('filters ignoring accents and case, and by company', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Desde un ejemplo/ }));
     fireEvent.click(screen.getAllByRole('button', { name: 'Inicio' })[0]);
@@ -134,11 +136,11 @@ describe('Buscador de borradores', () => {
   });
 });
 
-describe('Lista de borradores', () => {
+describe('Draft list', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => cleanup());
 
-  it('muestra cinco y carga más con el botón', async () => {
+  it('shows five and loads more with the button', async () => {
     const { createDraft } = await import('../../src/utils/drafts');
     const { sampleCV } = await import('../../src/sample');
     const drafts = Array.from({ length: 8 }, (_, i) => {
@@ -157,13 +159,13 @@ describe('Lista de borradores', () => {
   });
 });
 
-describe('Importar', () => {
+describe('Import', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => cleanup());
 
-  const json = () => JSON.stringify({ data: { datosPersonales: { nombre: 'Persona Importada' } }, settings: { plantilla: 'clasico' } });
+  const json = () => JSON.stringify({ data: { personal: { name: 'Imported Person' } }, settings: { template: 'classic' } });
 
-  it('importa pegando el JSON', () => {
+  it('imports pasted JSON', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Importar/ }));
     fireEvent.click(screen.getByRole('tab', { name: /Pegar JSON/ }));
@@ -173,10 +175,10 @@ describe('Importar', () => {
     expect(screen.getByRole('alert').textContent).toMatch(/no es un CV válido/);
     fireEvent.change(area, { target: { value: json() } });
     fireEvent.click(screen.getByRole('button', { name: /^Importar$/ }));
-    expect(document.querySelector('.workspace .cv-clasico')?.textContent).toContain('Persona Importada');
+    expect(document.querySelector('.workspace .cv-classic')?.textContent).toContain('Imported Person');
   });
 
-  it('importa subiendo un archivo', async () => {
+  it('imports an uploaded file', async () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Importar/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Importar$/ }));
@@ -185,6 +187,6 @@ describe('Importar', () => {
     fireEvent.change(screen.getByTestId('import-file'), { target: { files: [file] } });
     await screen.findByText('mi-cv.json');
     fireEvent.click(screen.getByRole('button', { name: /^Importar$/ }));
-    expect(document.querySelector('.workspace')?.textContent).toContain('Persona Importada');
+    expect(document.querySelector('.workspace')?.textContent).toContain('Imported Person');
   });
 });

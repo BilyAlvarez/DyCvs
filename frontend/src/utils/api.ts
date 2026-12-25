@@ -1,4 +1,4 @@
-import type { CVData, CVSettings, Paleta } from '../types';
+import type { CVData, CVSettings, Palette } from '../types';
 
 const BASE = (import.meta.env.VITE_API_URL ?? '/api').replace(/\/$/, '');
 
@@ -8,7 +8,7 @@ export type ExportFormat = 'pdf' | 'word';
 
 export async function generateFile(
   format: ExportFormat,
-  payload: { data: CVData; paleta: Paleta; settings: CVSettings },
+  payload: { data: CVData; palette: Palette; settings: CVSettings },
   signal?: AbortSignal
 ): Promise<Blob> {
   const res = await fetch(`${BASE}/generate/${format}`, {

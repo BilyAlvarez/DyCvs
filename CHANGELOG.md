@@ -1,62 +1,72 @@
-# Cambios
+# Changelog
+
+## 2.1.0
+
+- Codebase, documentation, metadata and tests in English.
+- Data model, settings and template ids renamed to English (`personal`, `experience`, `modern`, `classic`…).
+- Palette names in English.
+- Automatic migration of drafts, preferences, imported JSON and API payloads that use the Spanish keys and ids of 2.0.
+- API error messages in English.
+- The interface opens in the browser language (English or Spanish).
+- URLs updated to the DyCvs repository and Pages site.
 
 ## 2.0.0
 
-### Interfaz
+### Interface
 
-- Rediseño completo y adaptable a móvil, tablet y escritorio.
-- Barra inferior en móvil con Editar, Diseño y Vista previa.
-- Índice de secciones con porcentaje de completitud en pantallas grandes.
-- Vista previa A4 fija, con zoom y ajuste automático.
-- Modo oscuro (sistema, claro u oscuro).
-- Menú de exportación y menú de opciones en lugar de la fila de botones.
-- Avisos y confirmaciones en notificaciones y ventanas modales, sin `alert` ni `confirm`.
-- Pantalla de inicio con bienvenida, buscador, borradores y plantillas.
-- Creación paso a paso y edición por pestañas, con flechas de desplazamiento.
-- Iconos de Bootstrap Icons y colores sólidos.
-- Logo e iconos de la aplicación.
+- Complete responsive redesign for mobile, tablet and desktop.
+- Bottom bar on mobile with Edit, Design and Preview.
+- Section index with completeness percentage on large screens.
+- Sticky A4 preview with zoom and automatic fit.
+- Dark mode (system, light or dark).
+- Export menu and options menu instead of a row of buttons.
+- Notifications and confirmations in toasts and modal dialogs, without `alert` or `confirm`.
+- Home screen with welcome, search, drafts and templates.
+- Step-by-step wizard and tabbed editing, with scroll arrows.
+- Bootstrap Icons and solid colors.
+- App logo and icons.
 
-### Funciones
+### Features
 
-- Nueve plantillas con nombres descriptivos: Moderno, Elegante, Clásico, Minimalista, Ejecutivo, Compacto, Creativo, Técnico y Cronológico.
-- Datos de ejemplo con marcadores estándar en lugar de datos realistas.
-- Importar un CV subiendo el archivo JSON o pegando su contenido.
-- Borradores con nombre: buscar, renombrar, duplicar y eliminar; cinco visibles y «Ver más».
-- Preferencias de idioma y tema guardadas.
-- Campos obligatorios por paso y máscaras de teléfono, documento, años, correo y web.
-- Botón para invertir los colores principal y acento.
-- Campo de LinkedIn.
-- Deshacer y rehacer, con atajos de teclado.
-- Indicador de guardado automático.
-- Importar y exportar los datos en JSON.
-- CV de ejemplo y opción de empezar de cero.
-- Reordenar y eliminar elementos de cada lista.
-- Validación de correo, teléfono y direcciones web.
-- Contador de caracteres en el resumen.
-- Competencias separadas por comas.
+- Nine templates with descriptive names: Modern, Elegant, Classic, Minimal, Executive, Compact, Creative, Technical and Chronological.
+- Sample data with standard placeholders instead of realistic data.
+- Import a CV by uploading the JSON file or pasting its content.
+- Named drafts: search, rename, duplicate and delete; five visible and "Show more".
+- Saved language and theme preferences.
+- Required fields per step and masks for phone, ID number, years, email and web.
+- Button to swap the primary and accent colors.
+- LinkedIn field.
+- Undo and redo, with keyboard shortcuts.
+- Autosave indicator.
+- JSON import and export.
+- Sample CV and option to start from scratch.
+- Reorder and remove items in every list.
+- Email, phone and web address validation.
+- Character counter on the summary.
+- Comma-separated core skills.
 
-### Exportación
+### Export
 
-- El PDF del servidor usa la misma hoja de estilos que la vista previa.
-- El PDF y el Word respetan el idioma y la plantilla elegidos e incluyen todas las secciones.
-- El Word usa viñetas reales y fechas alineadas a la derecha.
-- El nombre del archivo se forma con el nombre de la persona.
-- Corregido el PDF corrupto con Puppeteer 25.
+- The server PDF uses the same stylesheet as the preview.
+- PDF and Word follow the chosen language and template and include every section.
+- Word uses real bullets and right-aligned dates.
+- The file name is built from the person's name.
+- Fixed the corrupt PDF with Puppeteer 25.
 
-### Publicación
+### Publishing
 
-- Metadatos para buscadores y redes sociales, manifiesto web, robots.txt y sitemap.
-- Despliegue automático en GitHub Pages en modo estático.
+- Metadata for search engines and social networks, web manifest, robots.txt and sitemap.
+- Automatic static deployment to GitHub Pages.
 
-### Calidad
+### Quality
 
-- Identificadores estables en las listas, lo que elimina el aviso de React por claves duplicadas.
-- Migración automática de los datos guardados por la versión anterior.
-- La URL del backend se configura con `VITE_API_URL` y se usa un proxy de Vite en desarrollo.
-- Validación y saneamiento de datos en el servidor, PDF sin JavaScript ni acceso a red, navegador reutilizado y respuestas de error en JSON.
-- Más pruebas: 26 en el frontend y 9 en el backend.
-- Integración continua con GitHub Actions.
+- Stable ids in lists, removing React's duplicate key warning.
+- Automatic migration of data saved by the previous version.
+- Backend URL configured with `VITE_API_URL` and a Vite proxy in development.
+- Server-side validation and sanitizing, PDF without JavaScript or network access, reused browser and JSON error responses.
+- More tests: 26 in the frontend and 9 in the backend.
+- Continuous integration with GitHub Actions.
 
 ## 1.0.0
 
-- Formulario con vista previa, dos plantillas, paletas, i18n y exportación a PDF y Word.
+- Form with preview, two templates, palettes, i18n and PDF and Word export.

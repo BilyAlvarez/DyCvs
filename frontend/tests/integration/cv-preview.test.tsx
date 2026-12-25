@@ -3,41 +3,41 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { LanguageProvider } from '../../src/i18n/LanguageContext';
 import CVPreview from '../../src/components/preview/CVPreview';
-import type { CVData, PlantillaId } from '../../src/types';
-import { PALETAS, PLANTILLAS } from '../../src/data';
+import type { CVData, TemplateId } from '../../src/types';
+import { PALETTES, TEMPLATE_LIST } from '../../src/data';
 import { TEMPLATES } from '../../src/templates';
 
 const data: CVData = {
-  datosPersonales: {
-    nombre: 'Bily Álvarez',
-    cedula: '00000000',
-    ciudad: 'Ciudad',
-    telefono: '000 000 0000',
-    correo: 'correo@ejemplo.com',
+  personal: {
+    name: 'Bily Álvarez',
+    idNumber: '00000000',
+    city: 'Ciudad',
+    phone: '000 000 0000',
+    email: 'correo@ejemplo.com',
     linkedin: 'https://linkedin.com/in/usuario/',
   },
-  perfil: { titulo: 'Profesión', resumen: 'Resumen profesional.' },
-  formacion: [{ id: 'f1', institucion: 'Institución', titulo: 'Título académico', anioInicio: '2010', anioFin: '2014', enCurso: false }],
-  experiencia: [
-    { id: 'e1', empresa: 'Empresa 1', cargo: 'Empleo 1', ciudad: 'Ciudad', fechas: '0000 — 0000', funciones: [{ id: 'fn1', texto: 'Función o logro' }] },
+  profile: { title: 'Profesión', summary: 'Resumen profesional.' },
+  education: [{ id: 'f1', institution: 'Institución', title: 'Título académico', startYear: '2010', endYear: '2014', inProgress: false }],
+  experience: [
+    { id: 'e1', company: 'Empresa 1', position: 'Empleo 1', city: 'Ciudad', dates: '0000 — 0000', duties: [{ id: 'fn1', text: 'Función o logro' }] },
   ],
-  competencias: ['Competencia 1'],
-  habilidadesTecnicas: [{ id: 'h1', herramienta: 'Herramienta 1', descripcion: 'Avanzado' }],
-  idiomas: [{ id: 'i1', nombre: 'Idioma 1', nivel: 'B2' }],
-  certificaciones: [{ id: 'c1', curso: 'Certificación', institucion: 'Institución' }],
+  competencies: ['Competencia 1'],
+  technicalSkills: [{ id: 'h1', tool: 'Herramienta 1', description: 'Avanzado' }],
+  languages: [{ id: 'i1', name: 'Idioma 1', level: 'B2' }],
+  certifications: [{ id: 'c1', course: 'Certificación', institution: 'Institución' }],
 };
 
-const renderCV = (d: CVData, plantilla: PlantillaId = 'moderno', idioma: 'es' | 'en' = 'es') =>
+const renderCV = (d: CVData, template: TemplateId = 'modern', lang: 'es' | 'en' = 'es') =>
   render(
-    <LanguageProvider idioma={idioma}>
-      <CVPreview data={d} paleta={PALETAS[0]} plantilla={plantilla} tipografia="sans" />
+    <LanguageProvider lang={lang}>
+      <CVPreview data={d} palette={PALETTES[0]} template={template} font="sans" />
     </LanguageProvider>
   );
 
 describe('CVPreview', () => {
   afterEach(() => cleanup());
 
-  it('renderiza datos personales y perfil', () => {
+  it('renders personal details and profile', () => {
     renderCV(data);
     expect(screen.getByText('Bily Álvarez')).toBeTruthy();
     expect(screen.getByText('Profesión')).toBeTruthy();
@@ -45,7 +45,7 @@ describe('CVPreview', () => {
     expect(screen.getByText('linkedin.com/in/usuario')).toBeTruthy();
   });
 
-  it('renderiza secciones de contenido y barra lateral', () => {
+  it('renders content sections and sidebar', () => {
     renderCV(data);
     expect(screen.getByText('Experiencia laboral')).toBeTruthy();
     expect(screen.getByText('Competencias')).toBeTruthy();
@@ -54,28 +54,28 @@ describe('CVPreview', () => {
     expect(screen.getByText('Función o logro')).toBeTruthy();
   });
 
-  it('muestra un marcador cuando faltan datos', () => {
-    renderCV({ ...data, datosPersonales: { nombre: '', cedula: '', ciudad: '', telefono: '', correo: '' } });
+  it('shows a placeholder when data is missing', () => {
+    renderCV({ ...data, personal: { name: '', idNumber: '', city: '', phone: '', email: '' } });
     expect(screen.getByText('Tu nombre')).toBeTruthy();
   });
 
-  it('traduce los títulos al inglés', () => {
-    renderCV(data, 'elegante', 'en');
+  it('translates the headings to English', () => {
+    renderCV(data, 'elegant', 'en');
     expect(screen.getByText('Work experience')).toBeTruthy();
   });
 
-  it('la plantilla Clásico pone el contacto en la cabecera', () => {
-    const { container } = renderCV(data, 'clasico');
+  it('the Classic template puts the contact details in the header', () => {
+    const { container } = renderCV(data, 'classic');
     expect(container.querySelector('.cv-contact-line')?.textContent).toContain('correo@ejemplo.com');
     expect(container.querySelector('.cv-side')).toBeNull();
   });
 
-  it('omite elementos vacíos', () => {
-    renderCV({ ...data, experiencia: [{ id: 'x', empresa: '', cargo: '', ciudad: '', fechas: '', funciones: [] }] });
+  it('skips empty items', () => {
+    renderCV({ ...data, experience: [{ id: 'x', company: '', position: '', city: '', dates: '', duties: [] }] });
     expect(screen.queryByText('Experiencia laboral')).toBeNull();
   });
 
-  it.each(PLANTILLAS)('la plantilla %s muestra todo el contenido', (id) => {
+  it.each(TEMPLATE_LIST)('template %s renders all the content', (id) => {
     const { container } = renderCV(data, id);
     expect(container.querySelector(`.cv-${id}`)).toBeTruthy();
     expect(screen.getByText('Bily Álvarez')).toBeTruthy();

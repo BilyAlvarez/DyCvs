@@ -1,26 +1,26 @@
 import type { CSSProperties, ReactNode } from 'react';
-import type { CVData, Paleta, PlantillaId, Tipografia } from '../../types';
+import type { CVData, Palette, TemplateId, FontFamily } from '../../types';
 import { fontFamily } from '../../data';
 import { useLang } from '../../i18n/LanguageContext';
-import { displayUrl, formatCedula } from '../../utils/format';
+import { displayUrl, formatIdNumber } from '../../utils/format';
 import Icon from '../ui/Icon';
 import { TEMPLATES } from '../../templates';
 
 interface Props {
   data: CVData;
-  paleta: Paleta;
-  plantilla: PlantillaId;
-  tipografia: Tipografia;
+  palette: Palette;
+  template: TemplateId;
+  font: FontFamily;
 }
 
 const MONO = { primary: '#111111', accent: '#111111', background: '#FFFFFF', text: '#111111', sidebar: '#FFFFFF', textLight: '#111111' };
 
-export default function CVPreview({ data, paleta, plantilla, tipografia }: Props) {
+export default function CVPreview({ data, palette, template, font }: Props) {
   const { t } = useLang();
-  const tpl = TEMPLATES[plantilla] ?? TEMPLATES.moderno;
+  const tpl = TEMPLATES[template] ?? TEMPLATES.modern;
   const single = tpl.layout === 'single';
-  const c = tpl.mono ? MONO : paleta.colors;
-  const dp = data.datosPersonales;
+  const c = tpl.mono ? MONO : palette.colors;
+  const dp = data.personal;
 
   const style = {
     '--cv-primary': c.primary,
@@ -29,23 +29,23 @@ export default function CVPreview({ data, paleta, plantilla, tipografia }: Props
     '--cv-text': c.text,
     '--cv-sidebar': c.sidebar,
     '--cv-light': c.textLight,
-    fontFamily: fontFamily(tipografia),
+    fontFamily: fontFamily(font),
   } as CSSProperties;
 
-  const contacto = [
-    dp.ciudad && { icon: 'ciudad', text: dp.ciudad },
-    dp.telefono && { icon: 'telefono', text: dp.telefono },
-    dp.correo && { icon: 'correo', text: dp.correo },
+  const contacts = [
+    dp.city && { icon: 'city', text: dp.city },
+    dp.phone && { icon: 'phone', text: dp.phone },
+    dp.email && { icon: 'email', text: dp.email },
     dp.linkedin && { icon: 'linkedin', text: displayUrl(dp.linkedin) },
-    dp.sitioWeb && { icon: 'web', text: displayUrl(dp.sitioWeb) },
-    dp.cedula && { icon: 'cedula', text: formatCedula(dp.cedula, `${t.cv.id} `) },
+    dp.website && { icon: 'web', text: displayUrl(dp.website) },
+    dp.idNumber && { icon: 'idNumber', text: formatIdNumber(dp.idNumber, `${t.cv.id} `) },
   ].filter(Boolean) as { icon: string; text: string }[];
 
-  const experiencia = data.experiencia.filter((e) => e.cargo || e.empresa);
-  const formacion = data.formacion.filter((f) => f.titulo || f.institucion);
-  const habilidades = data.habilidadesTecnicas.filter((h) => h.herramienta);
-  const idiomas = data.idiomas.filter((i) => i.nombre);
-  const certificaciones = data.certificaciones.filter((x) => x.curso);
+  const experience = data.experience.filter((e) => e.position || e.company);
+  const education = data.education.filter((f) => f.title || f.institution);
+  const skills = data.technicalSkills.filter((h) => h.tool);
+  const languages = data.languages.filter((i) => i.name);
+  const certifications = data.certifications.filter((x) => x.course);
 
   const block = (title: string, body: ReactNode, key: string) => (
     <section className="cv-block" key={key}>
@@ -55,11 +55,11 @@ export default function CVPreview({ data, paleta, plantilla, tipografia }: Props
   );
 
   const contactBlock =
-    contacto.length > 0 &&
+    contacts.length > 0 &&
     block(
       t.cv.contact,
       <ul className="cv-contact">
-        {contacto.map((it) => (
+        {contacts.map((it) => (
           <li key={it.icon}>
             <Icon name={it.icon} size={12} />
             <span>{it.text}</span>
@@ -71,76 +71,76 @@ export default function CVPreview({ data, paleta, plantilla, tipografia }: Props
 
   const side = [
     !single && contactBlock,
-    data.competencias.length > 0 &&
+    data.competencies.length > 0 &&
       block(
         t.cv.competencies,
         <ul className="cv-tags">
-          {data.competencias.map((s) => (
+          {data.competencies.map((s) => (
             <li key={s}>{s}</li>
           ))}
         </ul>,
         'comp'
       ),
-    habilidades.length > 0 &&
+    skills.length > 0 &&
       block(
         t.cv.technicalSkills,
         <ul className="cv-list">
-          {habilidades.map((h) => (
+          {skills.map((h) => (
             <li key={h.id}>
-              <strong>{h.herramienta}</strong>
-              {h.descripcion && <span className="cv-muted"> · {h.descripcion}</span>}
+              <strong>{h.tool}</strong>
+              {h.description && <span className="cv-muted"> · {h.description}</span>}
             </li>
           ))}
         </ul>,
-        'hab'
+        'skill'
       ),
-    idiomas.length > 0 &&
+    languages.length > 0 &&
       block(
         t.cv.languages,
         <ul className="cv-list">
-          {idiomas.map((i) => (
+          {languages.map((i) => (
             <li key={i.id}>
-              <strong>{i.nombre}</strong>
-              {i.nivel && <span className="cv-muted"> · {i.nivel}</span>}
+              <strong>{i.name}</strong>
+              {i.level && <span className="cv-muted"> · {i.level}</span>}
             </li>
           ))}
         </ul>,
-        'idi'
+        'lang'
       ),
-    certificaciones.length > 0 &&
+    certifications.length > 0 &&
       block(
         t.cv.certifications,
         <ul className="cv-list">
-          {certificaciones.map((x) => (
+          {certifications.map((x) => (
             <li key={x.id}>
-              <strong>{x.curso}</strong>
-              {x.institucion && <div className="cv-muted">{x.institucion}</div>}
+              <strong>{x.course}</strong>
+              {x.institution && <div className="cv-muted">{x.institution}</div>}
             </li>
           ))}
         </ul>,
-        'cer'
+        'cert'
       ),
   ].filter(Boolean);
 
   const main = [
-    data.perfil.resumen && block(t.cv.profile, <p className="cv-summary">{data.perfil.resumen}</p>, 'perfil'),
-    experiencia.length > 0 &&
+    data.profile.summary && block(t.cv.profile, <p className="cv-summary">{data.profile.summary}</p>, 'profile'),
+    experience.length > 0 &&
       block(
         t.cv.experience,
-        experiencia.map((e) => (
+        experience.map((e) => (
           <article key={e.id} className="cv-entry">
             <div className="cv-entry-head">
               <h4>
-                {e.cargo}
-                {e.empresa && <span className="cv-org"> · {e.empresa}</span>}
+                {e.position}
+                {e.company && <span className="cv-org"> · {e.company}</span>}
               </h4>
-              {e.fechas && <span className="cv-date">{e.fechas}</span>}
+              {e.dates && <span className="cv-date">{e.dates}</span>}
             </div>
-            {e.ciudad && <div className="cv-muted">{e.ciudad}</div>}
-            {e.funciones.some((f) => f.texto.trim()) && (
+            {e.city && <div className="cv-muted">{e.city}</div>}
+            {e.duties.some((f) => f.text.trim()) && (
               <ul className="cv-bullets">
-                {e.funciones.filter((f) => f.texto.trim()).map((f) => (
-                  <li key={f.id}>{f.texto}</li>
+                {e.duties.filter((f) => f.text.trim()).map((f) => (
+                  <li key={f.id}>{f.text}</li>
                 ))}
               </ul>
             )}
@@ -148,19 +148,19 @@ export default function CVPreview({ data, paleta, plantilla, tipografia }: Props
         )),
         'exp'
       ),
-    formacion.length > 0 &&
+    education.length > 0 &&
       block(
         t.cv.education,
-        formacion.map((f) => {
-          const fechas = [f.anioInicio, f.enCurso ? t.cv.inProgress : f.anioFin].filter(Boolean).join(' — ');
+        education.map((f) => {
+          const dates = [f.startYear, f.inProgress ? t.cv.inProgress : f.endYear].filter(Boolean).join(' — ');
           return (
             <article key={f.id} className="cv-entry">
               <div className="cv-entry-head">
                 <h4>
-                  {f.titulo}
-                  {f.institucion && <span className="cv-org"> · {f.institucion}</span>}
+                  {f.title}
+                  {f.institution && <span className="cv-org"> · {f.institution}</span>}
                 </h4>
-                {fechas && <span className="cv-date">{fechas}</span>}
+                {dates && <span className="cv-date">{dates}</span>}
               </div>
             </article>
           );
@@ -171,16 +171,16 @@ export default function CVPreview({ data, paleta, plantilla, tipografia }: Props
 
   const header = (
     <header className="cv-header">
-      <h1 className="cv-name">{dp.nombre || t.cv.namePlaceholder}</h1>
-      {data.perfil.titulo && <p className="cv-role">{data.perfil.titulo}</p>}
-      {single && contacto.length > 0 && (
-        <p className="cv-contact-line">{contacto.map((c) => c.text).join('  ·  ')}</p>
+      <h1 className="cv-name">{dp.name || t.cv.namePlaceholder}</h1>
+      {data.profile.title && <p className="cv-role">{data.profile.title}</p>}
+      {single && contacts.length > 0 && (
+        <p className="cv-contact-line">{contacts.map((c) => c.text).join('  ·  ')}</p>
       )}
     </header>
   );
 
   return (
-    <article className={`cv cv-${plantilla}`} style={style}>
+    <article className={`cv cv-${template}`} style={style}>
       {header}
       <div className="cv-body">
         {single ? (

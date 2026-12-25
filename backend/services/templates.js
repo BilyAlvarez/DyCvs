@@ -1,13 +1,13 @@
 const TEMPLATES = {
-  moderno: { layout: 'sidebar' },
-  elegante: { layout: 'sidebar' },
-  clasico: { layout: 'single', mono: true },
-  minimalista: { layout: 'single' },
-  ejecutivo: { layout: 'single' },
-  compacto: { layout: 'sidebar' },
-  creativo: { layout: 'sidebar' },
-  tecnico: { layout: 'sidebar' },
-  cronologico: { layout: 'single' },
+  modern: { layout: 'sidebar' },
+  elegant: { layout: 'sidebar' },
+  classic: { layout: 'single', mono: true },
+  minimal: { layout: 'single' },
+  executive: { layout: 'single' },
+  compact: { layout: 'sidebar' },
+  creative: { layout: 'sidebar' },
+  technical: { layout: 'sidebar' },
+  chronological: { layout: 'single' },
 };
 
 module.exports = { TEMPLATES, TEMPLATE_IDS: Object.keys(TEMPLATES) };

@@ -2,36 +2,36 @@ import { describe, it, expect } from 'vitest';
 import { contrastRatio, isReadable, ensureTextColor, swapColors } from '../../src/utils/contrast';
 
 describe('contrastRatio', () => {
-  it('blanco y negro tiene ratio maximo', () => {
+  it('black and white has the maximum ratio', () => {
     expect(contrastRatio('#ffffff', '#000000')).toBeCloseTo(21, 0);
   });
 
-  it('iguales tienen ratio 1', () => {
+  it('equal colors have ratio 1', () => {
     expect(contrastRatio('#333333', '#333333')).toBeCloseTo(1, 2);
   });
 });
 
 describe('isReadable', () => {
-  it('texto claro sobre fondo oscuro es legible', () => {
+  it('light text on a dark background is readable', () => {
     expect(isReadable('#1F3B4D', '#ffffff').pass).toBe(true);
   });
 
-  it('texto claro sobre fondo claro no es legible', () => {
+  it('light text on a light background is not readable', () => {
     expect(isReadable('#ffffff', '#ffffff').pass).toBe(false);
   });
 });
 
 describe('ensureTextColor', () => {
-  it('elige blanco sobre fondo oscuro', () => {
+  it('picks white on a dark background', () => {
     expect(ensureTextColor('#1F3B4D')).toBe('#ffffff');
   });
 
-  it('elige oscuro sobre fondo claro', () => {
+  it('picks dark on a light background', () => {
     expect(ensureTextColor('#f4f6f8')).not.toBe('#ffffff');
   });
 });
 describe('swapColors', () => {
-  it('intercambia principal y acento y mantiene el texto legible', () => {
+  it('swaps primary and accent and keeps the text readable', () => {
     const c = swapColors({ primary: '#6D1A36', accent: '#D4AF37', sidebar: '#5A1428', textLight: '#FFFFFF', background: '#fff', text: '#111' });
     expect(c.primary).toBe('#D4AF37');
     expect(c.accent).toBe('#6D1A36');

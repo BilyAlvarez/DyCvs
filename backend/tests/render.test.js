@@ -4,13 +4,13 @@ const { renderCVHTML } = require('../services/cvPdf');
 const { normalizeData, normalizeOptions } = require('../services/normalize');
 
 const raw = {
-  datosPersonales: { nombre: '<script>x</script>', correo: 'a@b.co', linkedin: 'https://linkedin.com/in/a/' },
-  perfil: { titulo: 'Dev', resumen: 'Hola' },
-  experiencia: [{ cargo: 'Dev', empresa: 'X', funciones: [{ texto: 'Logro' }, { texto: '' }] }, { cargo: '', empresa: '' }],
-  competencias: ['Equipo'],
+  personal: { name: '<script>x</script>', email: 'a@b.co', linkedin: 'https://linkedin.com/in/a/' },
+  profile: { title: 'Dev', summary: 'Summary' },
+  experience: [{ position: 'Dev', company: 'X', duties: [{ text: 'Achievement' }, { text: '' }] }, { position: '', company: '' }],
+  competencies: ['Teamwork'],
 };
 
-test('escapa el HTML y omite entradas vacías', () => {
+test('escapes HTML and skips empty entries', () => {
   const html = renderCVHTML(normalizeData(raw), normalizeOptions(null, {}));
   assert.ok(!html.includes('<script>x'));
   assert.ok(html.includes('&lt;script&gt;'));
@@ -18,21 +18,30 @@ test('escapa el HTML y omite entradas vacías', () => {
   assert.ok(html.includes('linkedin.com/in/a<'));
 });
 
-test('usa las etiquetas del idioma y la plantilla elegida', () => {
-  const html = renderCVHTML(normalizeData(raw), normalizeOptions(null, { idioma: 'en', plantilla: 'elegante' }));
+test('uses the chosen language labels and template', () => {
+  const html = renderCVHTML(normalizeData(raw), normalizeOptions(null, { lang: 'en', template: 'elegant' }));
   assert.ok(html.includes('Work experience'));
-  assert.ok(html.includes('cv cv-elegante'));
+  assert.ok(html.includes('cv cv-elegant'));
 });
 
-test('rechaza colores que no son hexadecimales', () => {
+test('accepts legacy Spanish keys and template ids', () => {
+  const { migrateKeys } = require('../services/legacy');
+  const body = migrateKeys({ data: { datosPersonales: { nombre: 'Name 1' }, experiencia: [{ cargo: 'Job 1', empresa: 'Company 1' }] }, settings: { plantilla: 'clasico', idioma: 'en' } });
+  const html = renderCVHTML(normalizeData(body.data), normalizeOptions(null, body.settings));
+  assert.ok(html.includes('cv cv-classic'));
+  assert.ok(html.includes('Name 1'));
+  assert.ok(html.includes('Job 1'));
+});
+
+test('rejects non-hex colors', () => {
   const opts = normalizeOptions({ colors: { primary: 'red;}body{display:none' } }, {});
   assert.strictEqual(opts.colors.primary, '#00838F');
 });
 
-test('genera todas las plantillas', () => {
+test('renders every template', () => {
   const { TEMPLATE_IDS, TEMPLATES } = require('../services/templates');
   for (const id of TEMPLATE_IDS) {
-    const html = renderCVHTML(normalizeData(raw), normalizeOptions(null, { plantilla: id }));
+    const html = renderCVHTML(normalizeData(raw), normalizeOptions(null, { template: id }));
     assert.ok(html.includes(`cv cv-${id}`), id);
     assert.strictEqual(html.includes('class="cv-side"'), TEMPLATES[id].layout === 'sidebar', id);
   }

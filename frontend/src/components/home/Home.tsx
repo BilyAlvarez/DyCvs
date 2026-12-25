@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { Draft, PlantillaId } from '../../types';
-import { PALETAS, PLANTILLAS } from '../../data';
+import type { Draft, TemplateId } from '../../types';
+import { PALETTES, TEMPLATE_LIST } from '../../data';
 import { useLang } from '../../i18n/LanguageContext';
 import { completeness } from '../../utils/completeness';
 import { draftTitle } from '../../utils/drafts';
@@ -15,7 +15,7 @@ import { useMediaQuery } from '../../state/useMediaQuery';
 interface Props {
   drafts: Draft[];
   onOpen: (id: string) => void;
-  onCreate: (plantilla?: PlantillaId) => void;
+  onCreate: (template?: TemplateId) => void;
   onSample: () => void;
   onImport: () => void;
   onRename: (id: string, name: string) => void;
@@ -29,26 +29,26 @@ const searchable = (d: Draft, templateName: string) =>
   fold(
     [
       draftTitle(d),
-      d.data.datosPersonales.nombre,
-      d.data.perfil.titulo,
+      d.data.personal.name,
+      d.data.profile.title,
       templateName,
-      ...d.data.experiencia.flatMap((e) => [e.cargo, e.empresa]),
-      ...d.data.formacion.flatMap((f) => [f.titulo, f.institucion]),
+      ...d.data.experience.flatMap((e) => [e.position, e.company]),
+      ...d.data.education.flatMap((f) => [f.title, f.institution]),
     ].join(' ')
   );
 
 const PAGE = 5;
 
-export const isBlank = (d: Draft) => !d.name.trim() && completeness(d.data) === 0 && !d.data.datosPersonales.nombre.trim();
+export const isBlank = (d: Draft) => !d.name.trim() && completeness(d.data) === 0 && !d.data.personal.name.trim();
 
 
 function DraftCard({ draft, onOpen, onRename, onDuplicate, onDelete }: { draft: Draft } & Pick<Props, 'onOpen' | 'onRename' | 'onDuplicate' | 'onDelete'>) {
-  const { t, idioma } = useLang();
+  const { t, lang } = useLang();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(draft.name);
   const title = draftTitle(draft) || t.drafts.untitled;
   const pct = completeness(draft.data);
-  const fmt = new Intl.DateTimeFormat(idioma, { dateStyle: 'medium', timeStyle: 'short' });
+  const fmt = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' });
   const s = draft.settings;
 
   const commit = () => {
@@ -60,7 +60,7 @@ function DraftCard({ draft, onOpen, onRename, onDuplicate, onDelete }: { draft: 
     <li className="draft-card">
       <button type="button" className="draft-card-thumb" onClick={() => onOpen(draft.id)} aria-label={`${t.drafts.open}: ${title}`}>
         <Thumb>
-          <CVPreview data={draft.data} paleta={s.paleta ?? PALETAS[0]} plantilla={s.plantilla} tipografia={s.tipografia} />
+          <CVPreview data={draft.data} palette={s.palette ?? PALETTES[0]} template={s.template} font={s.font} />
         </Thumb>
         <span className="draft-card-pct">{pct}%</span>
       </button>
@@ -71,7 +71,7 @@ function DraftCard({ draft, onOpen, onRename, onDuplicate, onDelete }: { draft: 
             value={name}
             autoFocus
             maxLength={80}
-            placeholder={draft.data.datosPersonales.nombre || t.drafts.untitled}
+            placeholder={draft.data.personal.name || t.drafts.untitled}
             aria-label={t.drafts.rename}
             onChange={(e) => setName(e.target.value)}
             onBlur={commit}
@@ -89,7 +89,7 @@ function DraftCard({ draft, onOpen, onRename, onDuplicate, onDelete }: { draft: 
           </h3>
         )}
         <p className="draft-card-meta">
-          {t.templates[s.plantilla]} · {t.drafts.edited} {fmt.format(draft.updatedAt)}
+          {t.templates[s.template]} · {t.drafts.edited} {fmt.format(draft.updatedAt)}
         </p>
         <div className="draft-card-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t.status.complete}>
           <span style={{ width: `${pct}%` }} />
@@ -120,18 +120,18 @@ function DraftCard({ draft, onOpen, onRename, onDuplicate, onDelete }: { draft: 
 }
 
 export default function Home(props: Props) {
-  const { t, idioma } = useLang();
+  const { t, lang } = useLang();
   const h = t.home;
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(PAGE);
-  const sample = sampleCV(idioma);
+  const sample = sampleCV(lang);
   const terms = fold(query).split(/\s+/).filter(Boolean);
   const visible = [...props.drafts]
     .filter((d) => !isBlank(d))
     .sort((a, b) => b.updatedAt - a.updatedAt)
     .filter((d) => {
       if (!terms.length) return true;
-      const text = searchable(d, t.templates[d.settings.plantilla]);
+      const text = searchable(d, t.templates[d.settings.template]);
       return terms.every((term) => text.includes(term));
     });
   const total = props.drafts.filter((d) => !isBlank(d)).length;
@@ -275,11 +275,11 @@ export default function Home(props: Props) {
       <section className="home-section" aria-labelledby="h-templates">
         <h2 id="h-templates">{h.templates}</h2>
         <ul className="template-grid">
-          {PLANTILLAS.map((id) => (
+          {TEMPLATE_LIST.map((id) => (
             <li key={id}>
               <button type="button" className="template-card" onClick={() => props.onCreate(id)}>
                 <Thumb>
-                  <CVPreview data={sample} paleta={PALETAS[0]} plantilla={id} tipografia={templateFont(id)} />
+                  <CVPreview data={sample} palette={PALETTES[0]} template={id} font={templateFont(id)} />
                 </Thumb>
                 <span className="template-card-body">
                   <strong>{t.templates[id]}</strong>

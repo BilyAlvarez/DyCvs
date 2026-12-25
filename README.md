@@ -1,87 +1,88 @@
 # DyCvs
 
-Generador de hojas de vida con vista previa en vivo, nueve plantillas profesionales y exportación a PDF y Word. Funciona en móvil, tablet y escritorio, en español e inglés, con modo claro y oscuro.
+CV builder with a live preview, nine professional templates and PDF and Word export. It works on mobile, tablet and desktop, in English and Spanish, with light and dark mode.
 
 ## Demo
 
-[https://bilyalvarez.github.io/DyCVs/](https://bilyalvarez.github.io/DyCvs/)
+https://bilyalvarez.github.io/DyCvs/
 
-La demo es estática: guarda los borradores en el navegador y exporta con la impresión del navegador o en JSON. El PDF y el Word del servidor están disponibles al ejecutar el backend.
+The demo is static: drafts are saved in the browser and you can export with the browser's print dialog or as JSON. Server-side PDF and Word export are available when the backend is running.
 
-## Funciones
+## Features
 
-- **Pantalla de inicio:** crear un CV nuevo, partir de un ejemplo, importar un JSON (subiendo el archivo o pegando el contenido), ver las plantillas y seguir con los borradores. El buscador de borradores está en la barra superior.
-- **Borradores con nombre** guardados en el navegador, con buscador (ignora mayúsculas y acentos), miniatura, renombrar, duplicar y eliminar. Se muestran cinco y el resto con «Ver más».
-- **Preferencias** de idioma y tema guardadas en el navegador.
-- **Vista previa en vivo** en formato A4, con zoom y ajuste automático al ancho disponible.
-- **Nueve plantillas:** Moderno, Elegante, Clásico (blanco y negro, apta para ATS), Minimalista, Ejecutivo, Compacto, Creativo, Técnico y Cronológico. Todas comparten el mismo marcado y se definen en `frontend/src/templates.ts` y `backend/services/templates.js`.
-- **Datos de ejemplo** siempre con marcadores estándar (`Bily Álvarez`, `000 000 0000`, `000-0000000-0`, `Empleo 1`, `Empresa 1`), nunca datos reales ni aleatorios.
-- **Ocho paletas** y colores personalizados, con aviso de contraste según WCAG (4.5:1).
-- **Tres tipografías:** sans serif, serif y monoespaciada.
-- **Creación paso a paso** con campos obligatorios por paso, y **edición por pestañas** con flechas cuando no caben en pantalla.
-- **Máscaras** para teléfono, documento de identidad, años, correo y direcciones web, con ejemplos en cada campo.
-- **Invertir colores** principal y acento con un botón.
-- **Avisos y confirmaciones** en notificaciones y ventanas modales.
-- **Progreso del CV:** porcentaje de completitud y marca en cada sección terminada.
-- **Listas ordenables:** experiencia, formación, habilidades, idiomas y certificaciones se pueden subir, bajar y eliminar.
-- **Validación** de correo, teléfono y direcciones web al salir del campo.
-- **Deshacer y rehacer** (datos y diseño) con los botones o con Ctrl+Z y Ctrl+Y (o Ctrl+Shift+Z).
-- **Guardado automático** en el navegador, con indicador de estado.
-- **Importar y exportar** los datos en JSON, para hacer copias o pasar el CV a otro equipo.
-- **CV de ejemplo** para empezar rápido.
-- **Exportación:**
-  - impresión del navegador o guardar como PDF, sin servidor;
-  - PDF generado en el servidor, idéntico a la vista previa;
-  - Word (.docx) editable.
-- **Iconos** de Bootstrap Icons.
-- **Metadatos** para buscadores y redes sociales (Open Graph, Twitter, JSON-LD), manifiesto web e iconos para instalar en el móvil.
-- **Accesibilidad:** navegación por teclado, etiquetas ARIA, foco visible, enlace para saltar al contenido y respeto de `prefers-reduced-motion`.
+- **Home screen:** create a new CV, start from a sample, import a JSON file (upload it or paste its content), browse the templates and continue your drafts. The draft search lives in the top bar.
+- **Named drafts** saved in the browser, with search (ignores case and accents), thumbnail, rename, duplicate and delete. Five are shown and the rest behind `Show more`.
+- **Language and theme preferences** saved in the browser.
+- **Live A4 preview** with zoom and automatic fit to the available width.
+- **Nine templates:** Modern, Elegant, Classic (black and white, ATS friendly), Minimal, Executive, Compact, Creative, Technical and Chronological. They all share the same markup and are defined in `frontend/src/templates.ts` and `backend/services/templates.js`.
+- **Sample data** always uses standard placeholders (`Bily Alvarez`, `000 000 0000`, `000-0000000-0`, `Job 1`, `Company 1`), never real or random data.
+- **Eight palettes** and custom colors, with a WCAG contrast warning (4.5:1).
+- **Three font families:** sans serif, serif and monospace.
+- **Step-by-step wizard** with required fields per step, and **tabbed editing** with scroll arrows when the tabs do not fit.
+- **Input masks** for phone, ID number, years, email and web addresses, with an example in every field.
+- **Swap colors** between primary and accent with one button.
+- **Notifications and confirmations** in toasts and modal dialogs.
+- **CV progress:** completeness percentage and a check on every finished section.
+- **Sortable lists:** experience, education, skills, languages and certifications can be moved up, down and removed.
+- **Validation** of email, phone and web addresses when leaving the field.
+- **Undo and redo** (data and design) with the buttons or Ctrl+Z and Ctrl+Y (or Ctrl+Shift+Z).
+- **Autosave** in the browser, with a status indicator.
+- **JSON import and export**, to back up a CV or move it to another device.
+- **Sample CV** to get started quickly.
+- **Export:**
+  - browser print or save as PDF, no server needed;
+  - server-generated PDF, identical to the preview;
+  - editable Word (.docx).
+- **Icons** from Bootstrap Icons.
+- **Metadata** for search engines and social networks (Open Graph, Twitter, JSON-LD), web manifest and icons to install it on mobile.
+- **Accessibility:** keyboard navigation, ARIA labels, visible focus, skip link and `prefers-reduced-motion` support.
 
-## Diseño adaptable
+## Responsive layout
 
-| Ancho | Distribución |
+| Width | Layout |
 |---|---|
-| Menos de 1024 px (móvil y tablet) | Una columna y barra inferior con **Editar**, **Diseño** y **Vista previa** |
-| De 1024 a 1319 px | Editor y vista previa fija lado a lado |
-| 1320 px o más | Índice de secciones con progreso, editor y vista previa |
+| Under 1024 px (mobile and tablet) | One column and a bottom bar with **Edit**, **Design** and **Preview** |
+| 1024 to 1319 px | Editor and sticky preview side by side |
+| 1320 px and up | Section index with progress, editor and preview |
 
-La interfaz usa unidades `dvh` y respeta las zonas seguras de los móviles (`env(safe-area-inset-bottom)`).
+The interface uses `dvh` units and respects mobile safe areas (`env(safe-area-inset-bottom)`).
 
-## Estructura
+## Structure
 
 ```
-DynamicCVs/
+DyCvs/
 ├── frontend/                React 18 + Vite 5 + TypeScript
-│   ├── public/              favicon
+│   ├── public/              icons, manifest and social image
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── design/      panel de plantilla, tipografía y paleta
-│   │   │   ├── editor/      formulario, asistente y campos de cada sección
-│   │   │   ├── layout/      barra superior, índice y pestañas
-│   │   │   ├── preview/     CV y panel de vista previa con zoom
-│   │   │   └── ui/          campo, menú, avisos, iconos y listas
-│   │   ├── i18n/            textos en español e inglés
-│   │   ├── state/           historial (deshacer) y media queries
-│   │   ├── styles/          tokens, interfaz y estilos del CV
-│   │   └── utils/           API, almacenamiento, formato y completitud
-│   └── tests/               unitarias e integración (Vitest)
+│   │   │   ├── design/      template, font and palette panel
+│   │   │   ├── editor/      form, wizard and section fields
+│   │   │   ├── home/        home screen, drafts and import
+│   │   │   ├── layout/      top bar, section index and tabs
+│   │   │   ├── preview/     CV and preview pane with zoom
+│   │   │   └── ui/          field, menu, notifications, icons and lists
+│   │   ├── i18n/            English and Spanish strings
+│   │   ├── state/           history (undo) and media queries
+│   │   ├── styles/          tokens, interface and CV styles
+│   │   └── utils/           API, storage, migration, formatting and completeness
+│   └── tests/               unit and integration tests (Vitest)
 ├── backend/                 Express + Puppeteer + docx
-│   ├── services/            PDF, Word, normalización y etiquetas
-│   ├── src/                 app y servidor
-│   └── tests/               API y renderizado (node:test)
-└── .github/workflows/ci.yml
+│   ├── services/            PDF, Word, normalization, migration and labels
+│   ├── src/                 app and server
+│   └── tests/               API and rendering (node:test)
+└── .github/workflows/       CI and GitHub Pages
 ```
 
-El PDF del servidor usa la misma hoja de estilos que la vista previa (`frontend/src/styles/cv.css`), así que lo que se ve es lo que se descarga.
+The server PDF uses the same stylesheet as the preview (`frontend/src/styles/cv.css`), so what you see is what you download.
 
-## Requisitos
+## Requirements
 
-- Node.js 20 o superior.
-- Para el PDF del servidor, Chrome o Chromium. Puppeteer descarga el suyo al instalar; si la instalación bloquea ese paso, indica uno ya instalado con `PUPPETEER_EXECUTABLE_PATH`.
+- Node.js 20 or later.
+- For the server PDF, Chrome or Chromium. Puppeteer downloads its own on install; if that step is blocked, point to an installed browser with `PUPPETEER_EXECUTABLE_PATH`.
 
-## Inicio rápido
+## Quick start
 
-Backend (puerto 3000):
+Backend (port 3000):
 
 ```bash
 cd backend
@@ -89,7 +90,7 @@ npm install
 npm start
 ```
 
-Frontend (puerto 5173):
+Frontend (port 5173):
 
 ```bash
 cd frontend
@@ -97,49 +98,49 @@ npm install
 npm run dev
 ```
 
-Abre http://localhost:5173. En desarrollo, Vite redirige `/api` al backend, así que no hace falta configurar CORS. Para verlo en el móvil dentro de la misma red, usa la dirección «Network» que muestra Vite.
+Open http://localhost:5173. In development Vite proxies `/api` to the backend, so no CORS setup is needed. To try it on a phone on the same network, use the Network address Vite prints.
 
-## Variables de entorno
+## Environment variables
 
-| Variable | Dónde | Uso | Por defecto |
+| Variable | Where | Purpose | Default |
 |---|---|---|---|
-| `VITE_API_URL` | frontend | URL base del backend; vacía, se ocultan PDF y Word del servidor | `/api` |
-| `VITE_BASE` | frontend | Ruta base del sitio (`/DynamicCVs/` en GitHub Pages) | `/` |
-| `BACKEND_URL` | frontend (Vite) | Destino del proxy `/api` | `http://localhost:3000` |
-| `PORT` | backend | Puerto del servidor | `3000` |
-| `CORS_ORIGIN` | backend | Orígenes permitidos, separados por comas | todos |
-| `PUPPETEER_EXECUTABLE_PATH` | backend | Navegador para generar el PDF | el de Puppeteer |
-| `CV_CSS_PATH` | backend | Ruta alternativa a `cv.css` | `../frontend/src/styles/cv.css` |
+| `VITE_API_URL` | frontend | Backend base URL; when empty, server PDF and Word are hidden | `/api` |
+| `VITE_BASE` | frontend | Site base path (`/DyCvs/` on GitHub Pages) | `/` |
+| `BACKEND_URL` | frontend (Vite) | Target of the `/api` proxy | `http://localhost:3000` |
+| `PORT` | backend | Server port | `3000` |
+| `CORS_ORIGIN` | backend | Allowed origins, comma separated | all |
+| `PUPPETEER_EXECUTABLE_PATH` | backend | Browser used to render the PDF | Puppeteer's |
+| `CV_CSS_PATH` | backend | Alternative path to `cv.css` | `../frontend/src/styles/cv.css` |
 
-Hay ejemplos en `frontend/.env.example` y `backend/.env.example`.
+Examples live in `frontend/.env.example` and `backend/.env.example`.
 
 ## Scripts
 
-| Carpeta | Comando | Qué hace |
+| Folder | Command | What it does |
 |---|---|---|
-| frontend | `npm run dev` | Servidor de desarrollo |
-| frontend | `npm run build` | Comprueba tipos y genera `dist/` |
-| frontend | `npm run typecheck` | Solo comprueba tipos |
-| frontend | `npm test` | Pruebas con Vitest |
-| backend | `npm start` | Inicia la API |
-| backend | `npm test` | Pruebas con node:test y supertest |
+| frontend | `npm run dev` | Development server |
+| frontend | `npm run build` | Type check and build into `dist/` |
+| frontend | `npm run typecheck` | Type check only |
+| frontend | `npm test` | Vitest tests |
+| backend | `npm start` | Start the API |
+| backend | `npm test` | Tests with node:test and supertest |
 
 ## API
 
-| Método | Ruta | Cuerpo | Respuesta |
+| Method | Route | Body | Response |
 |---|---|---|---|
 | GET | `/health` | | `{ "status": "ok" }` |
-| POST | `/generate/pdf` | `{ data, paleta, settings }` | `application/pdf` |
-| POST | `/generate/word` | `{ data, paleta, settings }` | `.docx` |
+| POST | `/generate/pdf` | `{ data, palette, settings }` | `application/pdf` |
+| POST | `/generate/word` | `{ data, palette, settings }` | `.docx` |
 
-`settings` admite `plantilla` (`moderno`, `elegante` o `clasico`), `tipografia` (`sans`, `serif` o `mono`) e `idioma` (`es` o `en`). El nombre del archivo se forma con el nombre de la persona, por ejemplo `CV-valentina-rojas.pdf`.
+`settings` accepts `template` (`modern`, `elegant`, `classic`, `minimal`, `executive`, `compact`, `creative`, `technical` or `chronological`), `font` (`sans`, `serif` or `mono`) and `lang` (`en` or `es`). The file name is built from the person's name, for example `CV-bily-alvarez.pdf`. Payloads that still use the Spanish keys of version 2.0 are accepted.
 
-El servidor limpia y limita los datos recibidos, acepta solo colores hexadecimales, escapa el HTML y genera el PDF con JavaScript desactivado y sin acceso a red. El navegador se reutiliza entre peticiones y se cierra al detener el servidor.
+The server cleans and limits the incoming data, accepts only hex colors, escapes HTML and renders the PDF with JavaScript disabled and no network access. The browser is reused between requests and closed when the server stops.
 
-## Despliegue en GitHub Pages
+## GitHub Pages deployment
 
-El workflow `.github/workflows/pages.yml` prueba, compila y publica el frontend en cada push a `main` que toque `frontend/`, o a mano desde la pestaña Actions. Para activarlo, en **Settings → Pages** elige **Source: GitHub Actions**.
+The `.github/workflows/pages.yml` workflow tests, builds and publishes the frontend on every push to `main` that touches `frontend/`, or manually from the Actions tab. To enable it, go to **Settings → Pages** and choose **Source: GitHub Actions**.
 
-## Datos y privacidad
+## Data and privacy
 
-Los borradores y las preferencias se guardan solo en el `localStorage` del navegador. El servidor, si se usa, recibe los datos únicamente al descargar un PDF o Word y no los almacena. Los datos guardados por versiones anteriores se migran solos al abrir la aplicación.
+Drafts and preferences are stored only in the browser's `localStorage`. The server, when used, receives the data only to download a PDF or Word file and does not store it. Data saved by earlier versions, including drafts and JSON files with Spanish keys, is migrated automatically.
